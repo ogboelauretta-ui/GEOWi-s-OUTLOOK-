@@ -1,1 +1,2649 @@
+<!DOCTYPE html>  <html lang="en">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<meta name="theme-color" content="#000000">  
+<title>Admin Dashboard | GEOWi'S OUTLOOK</title>  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  <script src="../supabase-config.js"></script>  <style>  
+:root {  
+    --black:#000;  
+    --red:#ff0000;  
+    --white:#fff;  
+    --grey:#171717;  
+    --muted:#999;  
+    --border:#292929;  
+}  
+  
+* {  
+    margin:0;  
+    padding:0;  
+    box-sizing:border-box;  
+}  
+  
+body {  
+    background:var(--black);  
+    color:white;  
+    font-family:Arial,sans-serif;  
+}  
+  
+button,input,select,textarea {  
+    font:inherit;  
+}  
+  
+button {  
+    cursor:pointer;  
+}  
+  
+.layout {  
+    display:flex;  
+    min-height:100vh;  
+}  
+  
+.sidebar {  
+    width:250px;  
+    background:#090909;  
+    border-right:1px solid var(--border);  
+    padding:25px 15px;  
+    position:fixed;  
+    height:100vh;  
+    overflow-y:auto;  
+    top:0;  
+    left:0;  
+    z-index:30;  
+    transition:transform .25s;  
+}  
+  
+.logo {  
+    font-size:19px;  
+    font-weight:bold;  
+    margin-bottom:35px;  
+}  
+  
+.logo span {  
+    color:red;  
+}  
+  
+.nav-label {  
+    color:#999;  
+    font-size:11px;  
+    margin:24px 10px 10px;  
+    text-transform:uppercase;  
+}  
+  
+.nav-btn {  
+    width:100%;  
+    padding:13px;  
+    border:0;  
+    background:transparent;  
+    color:#ccc;  
+    text-align:left;  
+    border-radius:7px;  
+    margin-bottom:5px;  
+}  
+  
+.nav-btn:hover,  
+.nav-btn.active {  
+    background:red;  
+    color:white;  
+}  
+  
+.main {  
+    margin-left:250px;  
+    width:calc(100% - 250px);  
+    padding:25px;  
+    min-width:0;  
+}  
+  
+.topbar {  
+    display:flex;  
+    justify-content:space-between;  
+    align-items:center;  
+    gap:15px;  
+    margin-bottom:30px;  
+}  
+  
+.topbar h1 {  
+    font-size:24px;  
+}  
+  
+.admin-info {  
+    color:#999;  
+    font-size:13px;  
+}  
+  
+.section {  
+    display:none;  
+}  
+  
+.section.active {  
+    display:block;  
+}  
+  
+.section-heading {  
+    margin-bottom:20px;  
+}  
+  
+.section-heading p {  
+    color:#999;  
+    margin-top:7px;  
+    font-size:13px;  
+}  
+  
+.stats {  
+    display:grid;  
+    grid-template-columns:repeat(4,1fr);  
+    gap:15px;  
+    margin-bottom:25px;  
+}  
+  
+.stat-card,  
+.panel {  
+    background:#171717;  
+    border:1px solid #292929;  
+    border-radius:10px;  
+    padding:20px;  
+}  
+  
+.stat-card p {  
+    color:#999;  
+    font-size:13px;  
+}  
+  
+.stat-card h2 {  
+    font-size:27px;  
+    margin-top:12px;  
+}  
+  
+.red {  
+    color:red;  
+}  
+  
+.panel {  
+    margin-bottom:20px;  
+}  
+  
+.panel h3 {  
+    margin-bottom:17px;  
+}  
+  
+.toolbar {  
+    display:flex;  
+    gap:10px;  
+    flex-wrap:wrap;  
+    margin-bottom:18px;  
+}  
+  
+input,select,textarea {  
+    background:#080808;  
+    border:1px solid #383838;  
+    color:white;  
+    padding:12px;  
+    border-radius:6px;  
+    width:100%;  
+    outline:none;  
+}  
+  
+input:focus,  
+select:focus,  
+textarea:focus {  
+    border-color:red;  
+}  
+  
+.toolbar input {  
+    max-width:300px;  
+}  
+  
+.btn {  
+    background:red;  
+    color:white;  
+    border:0;  
+    border-radius:6px;  
+    padding:12px 17px;  
+    font-weight:bold;  
+}  
+  
+.btn.secondary {  
+    background:#333;  
+}  
+  
+.btn.danger {  
+    background:#780000;  
+}  
+  
+.btn:disabled {  
+    opacity:.5;  
+    cursor:not-allowed;  
+}  
+  
+.table-wrap {  
+    overflow-x:auto;  
+}  
+  
+table {  
+    width:100%;  
+    border-collapse:collapse;  
+    min-width:650px;  
+}  
+  
+th,td {  
+    padding:13px 10px;  
+    border-bottom:1px solid #292929;  
+    text-align:left;  
+    font-size:13px;  
+}  
+  
+th {  
+    color:#999;  
+}  
+  
+td img {  
+    width:48px;  
+    height:48px;  
+    object-fit:cover;  
+    border-radius:5px;  
+}  
+  
+.badge {  
+    padding:5px 9px;  
+    border-radius:20px;  
+    font-size:11px;  
+    background:#333;  
+}  
+  
+.badge.good {  
+    background:#064d24;  
+}  
+  
+.badge.bad {  
+    background:#680000;  
+}  
+  
+.actions {  
+    display:flex;  
+    gap:6px;  
+    flex-wrap:wrap;  
+}  
+  
+.actions button {  
+    padding:7px 10px;  
+    font-size:11px;  
+}  
+  
+.form-grid {  
+    display:grid;  
+    grid-template-columns:repeat(2,1fr);  
+    gap:15px;  
+}  
+  
+.field label {  
+    display:block;  
+    margin-bottom:8px;  
+    font-size:13px;  
+    color:#ccc;  
+}  
+  
+.field.full {  
+    grid-column:1/-1;  
+}  
+  
+.form-actions {  
+    display:flex;  
+    gap:10px;  
+    margin-top:20px;  
+}  
+  
+.message {  
+    padding:13px;  
+    background:#252525;  
+    border-radius:7px;  
+    margin-bottom:15px;  
+    display:none;  
+}  
+  
+.empty {  
+    color:#999;  
+    padding:25px;  
+    text-align:center;  
+}  
+  
+.mobile-menu {  
+    display:none;  
+    background:red;  
+    color:white;  
+    border:0;  
+    padding:9px 13px;  
+    border-radius:5px;  
+}  
+  
+.menu-overlay {  
+    display:none;  
+}  
+  
+.small-note {  
+    font-size:12px;  
+    color:#999;  
+    margin-top:7px;  
+    line-height:1.5;  
+}  
+  
+.sale-card {  
+    background:#101010;  
+    border:1px solid #333;  
+    border-radius:8px;  
+    padding:15px;  
+    margin-bottom:12px;  
+}  
+  
+.sale-card h4 {  
+    margin-bottom:8px;  
+}  
+  
+.sale-card p {  
+    font-size:13px;  
+    color:#aaa;  
+    margin:5px 0;  
+}  
+  
+.checkbox-row {  
+    display:flex;  
+    align-items:center;  
+    gap:10px;  
+    margin:10px 0;  
+}  
+  
+.checkbox-row input {  
+    width:auto;  
+}  
+  
+.modal {  
+    display:none;  
+    position:fixed;  
+    inset:0;  
+    background:#000c;  
+    z-index:40;  
+    padding:15px;  
+    overflow-y:auto;  
+}  
+  
+.modal.open {  
+    display:block;  
+}  
+  
+.modal-content {  
+    max-width:750px;  
+    margin:20px auto;  
+    background:#151515;  
+    border:1px solid #292929;  
+    border-radius:12px;  
+    padding:22px;  
+}  
+  
+.modal-header {  
+    display:flex;  
+    justify-content:space-between;  
+    align-items:center;  
+    margin-bottom:22px;  
+}  
+  
+.close {  
+    background:none;  
+    color:white;  
+    border:0;  
+    font-size:25px;  
+}  
+  
+.order-details p {  
+    margin:10px 0;  
+    color:#ddd;  
+    font-size:14px;  
+    overflow-wrap:anywhere;  
+}  
+  
+.order-block {  
+    background:#101010;  
+    border:1px solid #333;  
+    border-radius:8px;  
+    padding:15px;  
+    margin:15px 0;  
+}  
+  
+.order-item {  
+    display:flex;  
+    align-items:center;  
+    gap:12px;  
+    padding:12px 0;  
+    border-bottom:1px solid #333;  
+}  
+  
+.order-item:last-child {  
+    border-bottom:0;  
+}  
+  
+.order-item img {  
+    width:55px;  
+    height:55px;  
+    object-fit:cover;  
+    border-radius:6px;  
+}  
+  
+.order-item-info {  
+    flex:1;  
+    min-width:0;  
+}  
+  
+.order-item-info p {  
+    margin:5px 0;  
+    font-size:13px;  
+}  
+  
+.order-controls {  
+    display:grid;  
+    grid-template-columns:1fr 1fr;  
+    gap:12px;  
+    margin-top:15px;  
+}  
+  
+.order-controls .full {  
+    grid-column:1/-1;  
+}  
+  
+@media(max-width:900px) {  
+    .stats {  
+        grid-template-columns:repeat(2,1fr);  
+    }  
+}  
+  
+@media(max-width:650px) {  
+    .sidebar {  
+        transform:translateX(-100%);  
+    }  
+  
+    .sidebar.open {  
+        transform:translateX(0);  
+    }  
+  
+    .menu-overlay.open {  
+        display:block;  
+        position:fixed;  
+        inset:0;  
+        background:#000a;  
+        z-index:25;  
+    }  
+  
+    .main {  
+        margin-left:0;  
+        width:100%;  
+        padding:17px;  
+    }  
+  
+    .mobile-menu {  
+        display:block;  
+    }  
+  
+    .topbar {  
+        flex-wrap:wrap;  
+    }  
+  
+    .topbar h1 {  
+        font-size:19px;  
+    }  
+  
+    .form-grid,  
+    .order-controls {  
+        grid-template-columns:1fr;  
+    }  
+  
+    .field.full,  
+    .order-controls .full {  
+        grid-column:auto;  
+    }  
+  
+    .stats {  
+        gap:9px;  
+    }  
+  
+    .stat-card {  
+        padding:14px;  
+    }  
+  
+    .stat-card h2 {  
+        font-size:21px;  
+    }  
+  
+    .modal-content {  
+        padding:15px;  
+    }  
+}  
+</style>  </head>  <body>  <div class="layout">  <aside class="sidebar" id="sidebar">  <div class="logo">GEOWi'S <span>OUTLOOK</span></div>  
 
+<div class="nav-label">Main Menu</div>  
+<button class="nav-btn active" data-section="overview">Overview</button>  
+<button class="nav-btn" data-section="products">Products</button>  
+<button class="nav-btn" data-section="add-product">Add Product</button>  
+<button class="nav-btn" data-section="orders">Orders</button>  
+<button class="nav-btn" data-section="customers">Customers</button>  
+<button class="nav-btn" data-section="stock">Stock Management</button>  
+
+<div class="nav-label">Promotions</div>  
+<button class="nav-btn" data-section="flash-sales">Flash Sales</button>  
+<button class="nav-btn" data-section="seasonal-sales">Seasonal Sales</button>  
+
+<div class="nav-label">Management</div>  
+<button class="nav-btn" data-section="administrators">Administrators</button>  
+<button class="nav-btn" data-section="reports">Reports</button>  
+<button class="nav-btn" data-section="settings">Settings</button>  
+
+<div class="nav-label">Account</div>  
+<button class="nav-btn" id="logoutBtn">Log Out</button>
+
+</aside>  <div class="menu-overlay" id="menuOverlay"></div>  <main class="main">  <header class="topbar">  
+    <div style="display:flex;align-items:center;gap:12px">  
+        <button class="mobile-menu" id="mobileMenu">Menu</button>  
+        <h1 id="pageTitle">Overview</h1>  
+    </div>  
+    <div class="admin-info" id="adminInfo">Checking administrator...</div>  
+</header>  <div class="message" id="message"></div>  <!-- OVERVIEW -->  <section class="section active" id="overview">  <div class="section-heading">  
+    <h2>Store Overview</h2>  
+    <p>Monitor your store's performance.</p>  
+</div>  
+
+<div class="stats">  
+
+    <div class="stat-card">  
+        <p>Total Products</p>  
+        <h2 id="statProducts">0</h2>  
+    </div>  
+
+    <div class="stat-card">  
+        <p>Total Orders</p>  
+        <h2 id="statOrders">0</h2>  
+    </div>  
+
+    <div class="stat-card">  
+        <p>Pending Orders</p>  
+        <h2 class="red" id="statPending">0</h2>  
+    </div>  
+
+    <div class="stat-card">  
+        <p>Customers</p>  
+        <h2 id="statCustomers">0</h2>  
+    </div>  
+
+    <div class="stat-card">  
+        <p>Out of Stock</p>  
+        <h2 class="red" id="statOutStock">0</h2>  
+    </div>  
+
+    <div class="stat-card">  
+        <p>In Stock</p>  
+        <h2 id="statInStock">0</h2>  
+    </div>  
+
+    <div class="stat-card">  
+        <p>Delivered Orders</p>  
+        <h2 id="statDelivered">0</h2>  
+    </div>  
+
+    <div class="stat-card">  
+        <p>Revenue From Delivered Orders</p>  
+        <h2 id="statRevenue">₦0</h2>  
+    </div>  
+
+</div>  
+
+<div class="panel">  
+    <h3>Recent Orders</h3>  
+
+    <div class="table-wrap">  
+        <table>  
+            <thead>  
+                <tr>  
+                    <th>Order</th>  
+                    <th>Customer</th>  
+                    <th>Amount</th>  
+                    <th>Status</th>  
+                    <th>Date</th>  
+                </tr>  
+            </thead>  
+            <tbody id="recentOrders"></tbody>  
+        </table>  
+    </div>  
+</div>
+
+</section>  <!-- PRODUCTS -->  <section class="section" id="products">  <div class="section-heading">  
+    <h2>Products</h2>  
+    <p>View and manage products in your store.</p>  
+</div>  
+
+<div class="toolbar">  
+    <input type="search" id="productSearch" placeholder="Search products...">  
+    <button class="btn" data-go="add-product">Add Product</button>  
+</div>  
+
+<div class="panel">  
+    <div class="table-wrap">  
+        <table>  
+            <thead>  
+                <tr>  
+                    <th>Picture</th>  
+                    <th>Name</th>  
+                    <th>Category</th>  
+                    <th>Price</th>  
+                    <th>Stock</th>  
+                    <th>Availability</th>  
+                    <th>Actions</th>  
+                </tr>  
+            </thead>  
+            <tbody id="productsTable"></tbody>  
+        </table>  
+    </div>  
+</div>
+
+</section>  <!-- ADD PRODUCT -->  <section class="section" id="add-product">  <div class="section-heading">  
+    <h2 id="productFormTitle">Add New Product</h2>  
+    <p>Add products and manage their prices, pictures and stock.</p>  
+</div>  
+
+<div class="panel">  
+
+    <form id="productForm">  
+
+        <input type="hidden" id="productId">  
+
+        <div class="form-grid">  
+
+            <div class="field full">  
+                <label>Product Picture</label>  
+                <input type="file" id="productImage" accept="image/*">  
+                <small class="small-note">Maximum recommended size: 5MB.</small>  
+                <div id="currentImage"></div>  
+            </div>  
+
+            <div class="field">  
+                <label>Product Name</label>  
+                <input id="productName" required>  
+            </div>  
+
+            <div class="field">  
+                <label>Category</label>  
+                <select id="productCategory" required>  
+                    <option value="">Loading categories...</option>  
+                </select>  
+            </div>  
+
+            <div class="field">  
+                <label>Regular Selling Price (₦)</label>  
+                <input type="number" id="productPrice" min="0" step="0.01" required>  
+            </div>  
+
+            <div class="field">  
+                <label>Original Price / Slash Price (₦)</label>  
+                <input type="number" id="compareAtPrice" min="0" step="0.01">  
+                <small class="small-note">This is the higher price displayed crossed out.</small>  
+            </div>  
+
+            <div class="field">  
+                <label>Quantity Available</label>  
+                <input type="number" id="productStock" min="0" step="1" required>  
+            </div>  
+
+            <div class="field full">  
+                <label>Description</label>  
+                <textarea id="productDescription" rows="5"></textarea>  
+            </div>  
+
+            <div class="field full">  
+                <label class="checkbox-row">  
+                    <input type="checkbox" id="productActive" checked>  
+                    Product is active and visible in the store  
+                </label>  
+            </div>  
+
+        </div>  
+
+        <div class="form-actions">  
+            <button class="btn" type="submit" id="saveProductBtn">Save Product</button>  
+            <button class="btn secondary" type="button" id="clearProductBtn">Clear</button>  
+        </div>  
+
+    </form>  
+
+</div>
+
+</section>  <!-- ORDERS -->  <section class="section" id="orders">  <div class="section-heading">  
+    <h2>Customer Orders</h2>  
+    <p>View orders, confirm payments and manage deliveries.</p>  
+</div>  
+
+<div class="toolbar">  
+    <input type="search" id="orderSearch" placeholder="Search order number or customer">  
+    <button class="btn secondary" id="refreshOrders">Refresh Orders</button>  
+</div>  
+
+<div class="panel">  
+    <div class="table-wrap">  
+        <table>  
+            <thead>  
+                <tr>  
+                    <th>Order</th>  
+                    <th>Customer</th>  
+                    <th>Amount</th>  
+                    <th>Status</th>  
+                    <th>Date</th>  
+                    <th>Action</th>  
+                </tr>  
+            </thead>  
+            <tbody id="ordersTable"></tbody>  
+        </table>  
+    </div>  
+</div>
+
+</section>  <!-- CUSTOMERS -->  <section class="section" id="customers">  <div class="section-heading">  
+    <h2>Customers</h2>  
+    <p>View registered customer profiles.</p>  
+</div>  
+
+<div class="toolbar">  
+    <input type="search" id="customerSearch" placeholder="Search customers">  
+</div>  
+
+<div class="panel">  
+    <div class="table-wrap">  
+        <table>  
+            <thead>  
+                <tr>  
+                    <th>Name</th>  
+                    <th>Phone</th>  
+                    <th>Customer ID</th>  
+                    <th>Date Joined</th>  
+                </tr>  
+            </thead>  
+            <tbody id="customersTable"></tbody>  
+        </table>  
+    </div>  
+</div>
+
+</section>  <!-- STOCK -->  <section class="section" id="stock">  <div class="section-heading">  
+    <h2>Stock Management</h2>  
+    <p>Monitor available and unavailable products.</p>  
+</div>  
+
+<div class="stats">  
+
+    <div class="stat-card">  
+        <p>In Stock</p>  
+        <h2 id="stockAvailable">0</h2>  
+    </div>  
+
+    <div class="stat-card">  
+        <p>Out of Stock</p>  
+        <h2 id="stockUnavailable">0</h2>  
+    </div>  
+
+</div>  
+
+<div class="panel">  
+    <div class="table-wrap">  
+        <table>  
+            <thead>  
+                <tr>  
+                    <th>Product</th>  
+                    <th>Current Quantity</th>  
+                    <th>Availability</th>  
+                </tr>  
+            </thead>  
+            <tbody id="stockTable"></tbody>  
+        </table>  
+    </div>  
+</div>
+
+</section>  <!-- FLASH SALES -->  <section class="section" id="flash-sales">  <div class="section-heading">  
+    <h2>Flash Sales</h2>  
+    <p>Create time-limited product promotions.</p>  
+</div>  
+
+<div class="panel">  
+
+    <h3>Create Flash Sale</h3>  
+
+    <form id="flashForm">  
+
+        <div class="form-grid">  
+
+            <div class="field full">  
+                <label>Select Product</label>  
+                <select id="flashProduct" required></select>  
+            </div>  
+
+            <div class="field">  
+                <label>Original Price (₦)</label>  
+                <input type="number" id="flashOriginalPrice" min="0" step="0.01" required>  
+            </div>  
+
+            <div class="field">  
+                <label>Flash Sale Price (₦)</label>  
+                <input type="number" id="flashSalesPrice" min="0" step="0.01" required>  
+            </div>  
+
+            <div class="field">  
+                <label>Sales Quantity Limit</label>  
+                <input type="number" id="flashQuantity" min="1" step="1" required>  
+            </div>  
+
+            <div class="field">  
+                <label>Start Date and Time</label>  
+                <input type="datetime-local" id="flashStart" required>  
+            </div>  
+
+            <div class="field">  
+                <label>End Date and Time</label>  
+                <input type="datetime-local" id="flashEnd" required>  
+            </div>  
+
+        </div>  
+
+        <div class="form-actions">  
+            <button class="btn" type="submit">Create Flash Sale</button>  
+        </div>  
+
+    </form>  
+
+</div>  
+
+<div class="panel">  
+    <h3>Flash Sales Records</h3>  
+    <div id="flashList"><p class="empty">Loading flash sales...</p></div>  
+</div>
+
+</section>  <!-- SEASONAL SALES -->  <section class="section" id="seasonal-sales">  <div class="section-heading">  
+    <h2>Seasonal Sales</h2>  
+    <p>Create promotional campaigns for special seasons and occasions.</p>  
+</div>  
+
+<div class="panel">  
+
+    <h3>Create Seasonal Promotion</h3>  
+
+    <form id="seasonalForm">  
+
+        <div class="form-grid">  
+
+            <div class="field full">  
+                <label>Campaign Name</label>  
+                <input id="seasonName" required placeholder="e.g. Christmas Sale">  
+            </div>  
+
+            <div class="field full">  
+                <label>Promotional Description</label>  
+                <textarea id="seasonDescription" rows="3"></textarea>  
+            </div>  
+
+            <div class="field full">  
+                <label>Select Product</label>  
+                <select id="seasonProduct" required></select>  
+            </div>  
+
+            <div class="field">  
+                <label>Seasonal Sale Price (₦)</label>  
+                <input type="number" id="seasonPrice" min="0" step="0.01" required>  
+            </div>  
+
+            <div class="field">  
+                <label>Quantity Available for Promotion</label>  
+                <input type="number" id="seasonQuantity" min="1" step="1" required>  
+            </div>  
+
+            <div class="field">  
+                <label>Start Date and Time</label>  
+                <input type="datetime-local" id="seasonStart" required>  
+            </div>  
+
+            <div class="field">  
+                <label>End Date and Time</label>  
+                <input type="datetime-local" id="seasonEnd" required>  
+            </div>  
+
+        </div>  
+
+        <div class="form-actions">  
+            <button class="btn" type="submit">Save Seasonal Promotion</button>  
+        </div>  
+
+    </form>  
+
+</div>  
+
+<div class="panel">  
+    <h3>Seasonal Promotions</h3>  
+    <div id="seasonList"></div>  
+</div>
+
+</section>  <!-- ADMINISTRATORS -->  <section class="section" id="administrators">  <div class="section-heading">  
+    <h2>Administrators</h2>  
+    <p>Manage administrator accounts and permissions.</p>  
+</div>  
+
+<div class="panel" id="adminAddPanel">  
+
+    <h3>Add Administrator</h3>  
+
+    <p class="small-note">  
+        Only the Super Admin can invite new administrators.  
+    </p>  
+
+    <form id="adminForm">  
+
+        <div class="form-grid" style="margin-top:15px">  
+
+            <div class="field">  
+                <label>Full Name</label>  
+                <input id="newAdminName" required>  
+            </div>  
+
+            <div class="field">  
+                <label>Email Address</label>  
+                <input type="email" id="newAdminEmail" required>  
+            </div>  
+
+        </div>  
+
+        <div class="form-actions">  
+            <button class="btn" id="addAdminBtn" type="submit">Invite Administrator</button>  
+        </div>  
+
+    </form>  
+
+</div>  
+
+<div class="panel">  
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">  
+        <h3>Administrator Accounts</h3>  
+        <button class="btn secondary" id="refreshAdmins">Refresh</button>  
+    </div>  
+
+    <div class="table-wrap">  
+        <table>  
+            <thead>  
+                <tr>  
+                    <th>Full Name</th>  
+                    <th>Email</th>  
+                    <th>Role</th>  
+                    <th>Date Joined</th>  
+                    <th>Status</th>  
+                    <th>Actions</th>  
+                </tr>  
+            </thead>  
+            <tbody id="adminsTable">  
+                <tr><td colspan="6" class="empty">Loading administrators...</td></tr>  
+            </tbody>  
+        </table>  
+    </div>  
+
+    <p class="small-note">  
+        Removing an administrator removes their administrator access only.  
+        Their customer account and order history are preserved.  
+    </p>  
+
+</div>
+
+</section>  <!-- REPORTS -->  <section class="section" id="reports">  <div class="section-heading">  
+    <h2>Reports</h2>  
+    <p>Store performance summary.</p>  
+</div>  
+
+<div class="panel">  
+    <h3>Delivered Order Revenue</h3>  
+    <h2 id="reportRevenue">₦0</h2>  
+</div>
+
+</section>  <!-- SETTINGS -->  <section class="section" id="settings">  <div class="section-heading">  
+    <h2>Store Settings</h2>  
+    <p>Store contact and payment information.</p>  
+</div>  
+
+<div class="panel">  
+
+    <h3>Store Information</h3>  
+
+    <p>Store: GEOWi'S OUTLOOK</p>  
+    <p style="margin-top:12px">WhatsApp: 0813 254 3543</p>  
+    <p style="margin-top:12px">Bank: KUDA MFB</p>  
+    <p style="margin-top:12px">Account Name: GABRIEL,WINNER OSAMAGBE</p>  
+    <p style="margin-top:12px">Account Number: 2059584948</p>  
+
+</div>
+
+</section>  </main>  
+</div>  <!-- ORDER MODAL -->  <div class="modal" id="orderModal">  <div class="modal-content">  
+
+    <div class="modal-header">  
+        <h2>Order Details</h2>  
+        <button class="close" id="closeOrderModal">&times;</button>  
+    </div>  
+
+    <div id="orderDetails" class="order-details">  
+        Loading order...  
+    </div>  
+
+</div>
+
+</div>  <script>  
+(function () {  
+"use strict";  
+  
+/* SUPABASE */  
+  
+const BUCKET = "product-images";  
+  
+const db = window.supabase.createClient(  
+    SUPABASE_URL,  
+    SUPABASE_PUBLISHABLE_KEY  
+);  
+  
+const $ = id => document.getElementById(id);  
+  
+let products = [];  
+let categories = [];  
+let flashSales = [];  
+let seasonalProducts = [];  
+let orders = [];  
+let customers = [];  
+let currentAdmin = null;  
+let currentOrderId = null;  
+  
+const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({  
+    "&": "&amp;",  
+    "<": "&lt;",  
+    ">": "&gt;",  
+    '"': "&quot;",  
+    "'": "&#39;"  
+}[c]));  
+  
+const money = value =>  
+    "₦" + Number(value || 0).toLocaleString("en-NG");  
+  
+const dateText = value =>  
+    value ? new Date(value).toLocaleString("en-NG") : "-";  
+  
+function notify(message, error = false) {  
+    const box = $("message");  
+  
+    box.textContent = message;  
+    box.style.display = "block";  
+    box.style.background = error ? "#680000" : "#064d24";  
+  
+    window.scrollTo({ top: 0, behavior: "smooth" });  
+  
+    setTimeout(() => {  
+        box.style.display = "none";  
+    }, 6000);  
+}  
+  
+function setLoading(button, loading, text) {  
+    button.disabled = loading;  
+    button.textContent = loading ? "Please wait..." : text;  
+}  
+  
+function isSuperAdmin() {  
+    return currentAdmin?.role === "super_admin";  
+}  
+  
+/* NAVIGATION */  
+  
+const sidebar = $("sidebar");  
+const overlay = $("menuOverlay");  
+  
+function closeMenu() {  
+    sidebar.classList.remove("open");  
+    overlay.classList.remove("open");  
+}  
+  
+function showSection(id) {  
+    const section = $(id);  
+    if (!section) return;  
+  
+    document.querySelectorAll(".section").forEach(s =>  
+        s.classList.remove("active")  
+    );  
+  
+    section.classList.add("active");  
+  
+    document.querySelectorAll("[data-section]").forEach(button => {  
+        button.classList.toggle(  
+            "active",  
+            button.dataset.section === id  
+        );  
+    });  
+  
+    const heading = section.querySelector(".section-heading h2");  
+  
+    $("pageTitle").textContent = heading  
+        ? heading.textContent  
+        : id;  
+  
+    closeMenu();  
+  
+    if (id === "overview") loadOverview();  
+    if (id === "products") loadProducts();  
+    if (id === "stock") renderStock();  
+    if (id === "flash-sales") loadFlashSales();  
+    if (id === "seasonal-sales") loadSeasonalSales();  
+    if (id === "orders") loadOrders();  
+    if (id === "customers") loadCustomers();  
+    if (id === "administrators") loadAdmins();  
+}  
+  
+document.querySelectorAll("[data-section]").forEach(button => {  
+    button.addEventListener("click", () => {  
+        showSection(button.dataset.section);  
+    });  
+});  
+  
+document.querySelectorAll("[data-go]").forEach(button => {  
+    button.addEventListener("click", () => {  
+        showSection(button.dataset.go);  
+    });  
+});  
+  
+$("mobileMenu").addEventListener("click", () => {  
+    sidebar.classList.toggle("open");  
+    overlay.classList.toggle("open");  
+});  
+  
+overlay.addEventListener("click", closeMenu);  
+  
+/* ADMIN VERIFICATION */  
+  
+async function verifyAdmin() {  
+  
+    const { data: { session }, error } = await db.auth.getSession();  
+  
+    if (error || !session) {  
+        location.href = "../customer/login.html";  
+        return false;  
+    }  
+  
+    const { data: admin, error: adminError } = await db  
+        .from("admins")  
+        .select("user_id,role,is_active,created_at")  
+        .eq("user_id", session.user.id)  
+        .maybeSingle();  
+  
+    if (adminError) {  
+        notify(  
+            "Could not verify administrator permissions: " +  
+            adminError.message,  
+            true  
+        );  
+        return false;  
+    }  
+  
+    if (  
+        !admin ||  
+        admin.is_active !== true ||  
+        !["admin", "super_admin"].includes(admin.role)  
+    ) {  
+        notify("Administrator access denied.", true);  
+  
+        await db.auth.signOut();  
+  
+        setTimeout(() => {  
+            location.href = "../customer/login.html";  
+        }, 1500);  
+  
+        return false;  
+    }  
+  
+    currentAdmin = admin;  
+  
+    $("adminInfo").textContent =  
+        (admin.role === "super_admin" ? "Super Admin: " : "Administrator: ") +  
+        session.user.email;  
+  
+    if (!isSuperAdmin()) {  
+        $("adminAddPanel").style.display = "none";  
+    }  
+  
+    return true;  
+}  
+  
+$("logoutBtn").addEventListener("click", async () => {  
+    await db.auth.signOut();  
+    location.href = "../customer/login.html";  
+});  
+  
+/* CATEGORIES */  
+  
+async function loadCategories() {  
+  
+    const { data, error } = await db  
+        .from("categories")  
+        .select("id,name")  
+        .order("name");  
+  
+    if (error) {  
+        notify("Could not load categories: " + error.message, true);  
+        return;  
+    }  
+  
+    categories = data || [];  
+  
+    $("productCategory").innerHTML =  
+        '<option value="">Select category</option>' +  
+        categories.map(c => `  
+            <option value="${escapeHTML(c.id)}">  
+                ${escapeHTML(c.name)}  
+            </option>  
+        `).join("");  
+}  
+  
+function categoryName(id) {  
+    return categories.find(c =>  
+        String(c.id) === String(id)  
+    )?.name || "Unknown";  
+}  
+  
+/* PRODUCTS */  
+  
+async function loadProducts() {  
+  
+    const { data, error } = await db  
+        .from("products")  
+        .select("*")  
+        .order("created_at", { ascending: false });  
+  
+    if (error) {  
+        notify("Could not load products: " + error.message, true);  
+        return;  
+    }  
+  
+    products = data || [];  
+  
+    renderProducts();  
+    updateProductSelectors();  
+    renderStock();  
+    updateOverviewCounts();  
+}  
+  
+function renderProducts() {  
+  
+    const search = ($("productSearch").value || "").toLowerCase();  
+  
+    const filtered = products.filter(p =>  
+        String(p.name || "").toLowerCase().includes(search) ||  
+        categoryName(p.category_id).toLowerCase().includes(search)  
+    );  
+  
+    $("productsTable").innerHTML = filtered.length  
+        ? filtered.map(p => `  
+            <tr>  
+                <td>  
+                    ${p.image_url  
+                        ? `<img src="${escapeHTML(p.image_url)}" alt="">`  
+                        : "-"  
+                    }  
+                </td>  
+  
+                <td>${escapeHTML(p.name)}</td>  
+                <td>${escapeHTML(categoryName(p.category_id))}</td>  
+                <td>${money(p.price)}</td>  
+                <td>${Number(p.stock || 0)}</td>  
+  
+                <td>  
+                    <span class="badge ${p.is_active ? "good" : "bad"}">  
+                        ${p.is_active ? "Active" : "Inactive"}  
+                    </span>  
+                </td>  
+  
+                <td>  
+                    <div class="actions">  
+                        <button class="btn secondary"  
+                            onclick="editProduct('${p.id}')">  
+                            Edit  
+                        </button>  
+  
+                        <button class="btn danger"  
+                            onclick="deleteProduct('${p.id}')">  
+                            Delete  
+                        </button>  
+                    </div>  
+                </td>  
+            </tr>  
+        `).join("")  
+        : '<tr><td colspan="7" class="empty">No products found.</td></tr>';  
+}  
+  
+$("productSearch").addEventListener("input", renderProducts);  
+  
+function clearProductForm() {  
+    $("productForm").reset();  
+    $("productId").value = "";  
+    $("productActive").checked = true;  
+    $("productFormTitle").textContent = "Add New Product";  
+    $("saveProductBtn").textContent = "Save Product";  
+    $("currentImage").innerHTML = "";  
+}  
+  
+$("clearProductBtn").addEventListener("click", clearProductForm);  
+  
+window.editProduct = function (id) {  
+  
+    const p = products.find(x => String(x.id) === String(id));  
+    if (!p) return;  
+  
+    $("productId").value = p.id;  
+    $("productName").value = p.name || "";  
+    $("productCategory").value = p.category_id || "";  
+    $("productPrice").value = p.price || 0;  
+    $("compareAtPrice").value = p.compare_at_price || "";  
+    $("productStock").value = p.stock || 0;  
+    $("productDescription").value = p.description || "";  
+    $("productActive").checked = p.is_active !== false;  
+  
+    $("currentImage").innerHTML = p.image_url  
+        ? `<img src="${escapeHTML(p.image_url)}"  
+             style="width:100px;margin-top:10px;border-radius:7px">`  
+        : "";  
+  
+    $("productFormTitle").textContent = "Edit Product";  
+    $("saveProductBtn").textContent = "Update Product";  
+  
+    showSection("add-product");  
+};  
+  
+async function uploadImage(file) {  
+  
+    if (!file) return null;  
+  
+    if (!file.type.startsWith("image/")) {  
+        throw new Error("Please select an image file.");  
+    }  
+  
+    if (file.size > 5 * 1024 * 1024) {  
+        throw new Error("Image must not exceed 5MB.");  
+    }  
+  
+    const extension = file.name.split(".").pop().toLowerCase();  
+  
+    const path =  
+        Date.now() + "-" +  
+        Math.random().toString(36).slice(2) +  
+        "." + extension;  
+  
+    const { data, error } = await db.storage  
+        .from(BUCKET)  
+        .upload(path, file, {  
+            upsert: false,  
+            contentType: file.type  
+        });  
+  
+    if (error) throw error;  
+  
+    const { data: publicData } = db.storage  
+        .from(BUCKET)  
+        .getPublicUrl(data.path);  
+  
+    return publicData.publicUrl;  
+}  
+  
+function storagePathFromUrl(url) {  
+  
+    if (!url) return null;  
+  
+    const marker = "/storage/v1/object/public/" + BUCKET + "/";  
+    const index = url.indexOf(marker);  
+  
+    return index >= 0  
+        ? decodeURIComponent(url.substring(index + marker.length))  
+        : null;  
+}  
+  
+$("productForm").addEventListener("submit", async event => {  
+  
+    event.preventDefault();  
+  
+    const button = $("saveProductBtn");  
+    const oldText = button.textContent;  
+  
+    setLoading(button, true, oldText);  
+  
+    try {  
+  
+        const id = $("productId").value;  
+        const existing = products.find(p => String(p.id) === String(id));  
+        const file = $("productImage").files[0];  
+  
+        let imageUrl = existing?.image_url || null;  
+  
+        if (file) {  
+            imageUrl = await uploadImage(file);  
+        }  
+  
+        const price = Number($("productPrice").value);  
+        const compare = Number($("compareAtPrice").value) || null;  
+  
+        if (compare !== null && compare <= price) {  
+            throw new Error("Original price must be higher than selling price.");  
+        }  
+  
+        const payload = {  
+            name: $("productName").value.trim(),  
+            description: $("productDescription").value.trim(),  
+            category_id: $("productCategory").value,  
+            price,  
+            stock: Number($("productStock").value),  
+            image_url: imageUrl,  
+            compare_at_price: compare,  
+            is_active: $("productActive").checked,  
+            updated_at: new Date().toISOString()  
+        };  
+  
+        if (!payload.name || !payload.category_id) {  
+            throw new Error("Enter a product name and select a category.");  
+        }  
+  
+        const result = id  
+            ? await db.from("products").update(payload).eq("id", id)  
+            : await db.from("products").insert(payload);  
+  
+        if (result.error) throw result.error;  
+  
+        notify(id ? "Product updated successfully." : "Product added successfully.");  
+  
+        clearProductForm();  
+  
+        await loadProducts();  
+        showSection("products");  
+  
+    } catch (error) {  
+  
+        console.error(error);  
+        notify(error.message || "Could not save product.", true);  
+  
+    } finally {  
+  
+        button.disabled = false;  
+        button.textContent = oldText;  
+    }  
+});  
+  
+window.deleteProduct = async function (id) {  
+  
+    if (!confirm("Delete this product? This cannot be undone.")) return;  
+  
+    const p = products.find(x => String(x.id) === String(id));  
+  
+    try {  
+  
+        const path = storagePathFromUrl(p?.image_url);  
+  
+        if (path) {  
+            const { error: storageError } = await db.storage  
+                .from(BUCKET)  
+                .remove([path]);  
+  
+            if (storageError) console.warn(storageError);  
+        }  
+  
+        const { error } = await db  
+            .from("products")  
+            .delete()  
+            .eq("id", id);  
+  
+        if (error) throw error;  
+  
+        notify("Product deleted.");  
+        await loadProducts();  
+  
+    } catch (error) {  
+        notify("Could not delete product: " + error.message, true);  
+    }  
+};  
+  
+/* PROMOTION PRODUCT SELECTORS */  
+  
+function updateProductSelectors() {  
+  
+    const options = products  
+        .filter(p => p.is_active !== false)  
+        .map(p => `  
+            <option value="${escapeHTML(p.id)}">  
+                ${escapeHTML(p.name)} - ${money(p.price)}  
+            </option>  
+        `).join("");  
+  
+    $("flashProduct").innerHTML =  
+        '<option value="">Select product</option>' + options;  
+  
+    $("seasonProduct").innerHTML =  
+        '<option value="">Select product</option>' + options;  
+}  
+  
+$("flashProduct").addEventListener("change", () => {  
+  
+    const p = products.find(x =>  
+        String(x.id) === $("flashProduct").value  
+    );  
+  
+    if (p) $("flashOriginalPrice").value = p.price;  
+});  
+  
+$("seasonProduct").addEventListener("change", () => {  
+  
+    const p = products.find(x =>  
+        String(x.id) === $("seasonProduct").value  
+    );  
+  
+    if (p) $("seasonPrice").value = p.price;  
+});  
+  
+/* STOCK */  
+  
+function renderStock() {  
+  
+    const available = products.filter(p => Number(p.stock) > 0);  
+    const unavailable = products.filter(p => Number(p.stock) <= 0);  
+  
+    $("stockAvailable").textContent = available.length;  
+    $("stockUnavailable").textContent = unavailable.length;  
+  
+    $("stockTable").innerHTML = products.length  
+        ? products.map(p => `  
+            <tr>  
+                <td>${escapeHTML(p.name)}</td>  
+                <td>${Number(p.stock || 0)}</td>  
+                <td>  
+                    <span class="badge ${Number(p.stock) > 0 ? "good" : "bad"}">  
+                        ${Number(p.stock) > 0 ? "In Stock" : "Out of Stock"}  
+                    </span>  
+                </td>  
+            </tr>  
+        `).join("")  
+        : '<tr><td colspan="3" class="empty">No products.</td></tr>';  
+}  
+  
+/* FLASH SALES */  
+  
+async function loadFlashSales() {  
+  
+    const { data, error } = await db  
+        .from("flash_sales")  
+        .select("*")  
+        .order("start_date", { ascending: false });  
+  
+    if (error) {  
+        $("flashList").innerHTML =  
+            '<p class="empty">Could not load flash sales: ' +  
+            escapeHTML(error.message) + '</p>';  
+        return;  
+    }  
+  
+    flashSales = data || [];  
+    renderFlashSales();  
+}  
+  
+function renderFlashSales() {  
+  
+    if (!flashSales.length) {  
+        $("flashList").innerHTML =  
+            '<p class="empty">No flash sales created yet.</p>';  
+        return;  
+    }  
+  
+    $("flashList").innerHTML = flashSales.map(s => {  
+  
+        const product = products.find(p =>  
+            String(p.id) === String(s.product_id)  
+        );  
+  
+        const now = new Date();  
+        const start = new Date(s.start_date);  
+        const end = new Date(s.end_date);  
+  
+        let status = "Scheduled";  
+  
+        if (now >= start && now <= end && s.is_active) {  
+            status = "Active";  
+        }  
+  
+        if (now > end) status = "Expired";  
+        if (!s.is_active) status = "Inactive";  
+  
+        return `  
+            <div class="sale-card">  
+  
+                <h4>${escapeHTML(product?.name || "Product")}</h4>  
+  
+                <p>Original price: ${money(s.original_price)}</p>  
+                <p>Flash price: ${money(s.sales_price)}</p>  
+                <p>Sales quantity: ${s.sales_quantity}</p>  
+                <p>Quantity sold: ${s.quantity_sold}</p>  
+                <p>Starts: ${dateText(s.start_date)}</p>  
+                <p>Ends: ${dateText(s.end_date)}</p>  
+  
+                <p>Status:  
+                    <span class="badge ${status === "Active" ? "good" : "bad"}">  
+                        ${status}  
+                    </span>  
+                </p>  
+  
+                <div class="actions" style="margin-top:12px">  
+  
+                    <button class="btn secondary"  
+                        onclick="toggleFlash('${s.id}',${!s.is_active})">  
+                        ${s.is_active ? "Deactivate" : "Activate"}  
+                    </button>  
+  
+                    <button class="btn danger"  
+                        onclick="deleteFlash('${s.id}')">  
+                        Delete  
+                    </button>  
+  
+                </div>  
+            </div>  
+        `;  
+  
+    }).join("");  
+}  
+  
+$("flashForm").addEventListener("submit", async event => {  
+  
+    event.preventDefault();  
+  
+    const productId = $("flashProduct").value;  
+    const original = Number($("flashOriginalPrice").value);  
+    const sale = Number($("flashSalesPrice").value);  
+    const quantity = Number($("flashQuantity").value);  
+    const start = $("flashStart").value;  
+    const end = $("flashEnd").value;  
+  
+    if (!productId || sale >= original || sale <= 0) {  
+        notify("The flash sale price must be lower than the original price.", true);  
+        return;  
+    }  
+  
+    if (new Date(end) <= new Date(start)) {  
+        notify("End date must be after start date.", true);  
+        return;  
+    }  
+  
+    if (quantity <= 0) {  
+        notify("Enter a valid sales quantity.", true);  
+        return;  
+    }  
+  
+    const button = event.submitter;  
+    setLoading(button, true, "Create Flash Sale");  
+  
+    try {  
+  
+        const { error } = await db.from("flash_sales").insert({  
+            product_id: productId,  
+            original_price: original,  
+            sales_price: sale,  
+            sales_quantity: quantity,  
+            quantity_sold: 0,  
+            start_date: new Date(start).toISOString(),  
+            end_date: new Date(end).toISOString(),  
+            is_active: true  
+        });  
+  
+        if (error) throw error;  
+  
+        notify("Flash sale created successfully.");  
+  
+        $("flashForm").reset();  
+  
+        await loadFlashSales();  
+  
+    } catch (error) {  
+  
+        notify("Could not create flash sale: " + error.message, true);  
+  
+    } finally {  
+  
+        button.disabled = false;  
+        button.textContent = "Create Flash Sale";  
+    }  
+});  
+  
+window.toggleFlash = async function (id, active) {  
+  
+    const { error } = await db  
+        .from("flash_sales")  
+        .update({ is_active: active })  
+        .eq("id", id);  
+  
+    if (error) {  
+        notify(error.message, true);  
+        return;  
+    }  
+  
+    notify(active ? "Flash sale activated." : "Flash sale deactivated.");  
+    loadFlashSales();  
+};  
+  
+window.deleteFlash = async function (id) {  
+  
+    if (!confirm("Delete this flash sale record?")) return;  
+  
+    const { error } = await db  
+        .from("flash_sales")  
+        .delete()  
+        .eq("id", id);  
+  
+    if (error) {  
+        notify(error.message, true);  
+        return;  
+    }  
+  
+    notify("Flash sale deleted.");  
+    loadFlashSales();  
+};  
+  
+/* SEASONAL SALES */  
+  
+async function loadSeasonalSales() {  
+  
+    const { data, error } = await db  
+        .from("products")  
+        .select("*")  
+        .not("seasonal_sale_name", "is", null);  
+  
+    if (error) {  
+        $("seasonList").innerHTML =  
+            '<p class="empty">' + escapeHTML(error.message) + '</p>';  
+        return;  
+    }  
+  
+    seasonalProducts = data || [];  
+  
+    if (!seasonalProducts.length) {  
+        $("seasonList").innerHTML =  
+            '<p class="empty">No seasonal promotions created yet.</p>';  
+        return;  
+    }  
+  
+    $("seasonList").innerHTML = seasonalProducts.map(p => {  
+  
+        const now = new Date();  
+        const start = new Date(p.seasonal_start_date);  
+        const end = new Date(p.seasonal_end_date);  
+  
+        let status = "Scheduled";  
+  
+        if (now >= start && now <= end && p.seasonal_is_active) {  
+            status = "Active";  
+        }  
+  
+        if (now > end) status = "Expired";  
+        if (!p.seasonal_is_active) status = "Inactive";  
+  
+        return `  
+            <div class="sale-card">  
+  
+                <h4>${escapeHTML(p.seasonal_sale_name)}</h4>  
+  
+                <p>Product: ${escapeHTML(p.name)}</p>  
+                <p>${escapeHTML(p.seasonal_sale_description || "")}</p>  
+                <p>Regular price: ${money(p.price)}</p>  
+                <p>Seasonal price: ${money(p.seasonal_sale_price)}</p>  
+                <p>Promotion quantity: ${p.seasonal_sale_quantity}</p>  
+                <p>Quantity sold: ${p.seasonal_quantity_sold}</p>  
+                <p>Starts: ${dateText(p.seasonal_start_date)}</p>  
+                <p>Ends: ${dateText(p.seasonal_end_date)}</p>  
+  
+                <p>Status:  
+                    <span class="badge ${status === "Active" ? "good" : "bad"}">  
+                        ${status}  
+                    </span>  
+                </p>  
+  
+                <div class="actions" style="margin-top:12px">  
+  
+                    <button class="btn secondary"  
+                        onclick="toggleSeason('${p.id}',${!p.seasonal_is_active})">  
+                        ${p.seasonal_is_active ? "Deactivate" : "Activate"}  
+                    </button>  
+  
+                    <button class="btn danger"  
+                        onclick="deleteSeason('${p.id}')">  
+                        Remove Promotion  
+                    </button>  
+  
+                </div>  
+            </div>  
+        `;  
+  
+    }).join("");  
+}  
+  
+$("seasonalForm").addEventListener("submit", async event => {  
+  
+    event.preventDefault();  
+  
+    const productId = $("seasonProduct").value;  
+  
+    const product = products.find(p =>  
+        String(p.id) === String(productId)  
+    );  
+  
+    if (!product) {  
+        notify("Select a valid product.", true);  
+        return;  
+    }  
+  
+    const price = Number($("seasonPrice").value);  
+    const quantity = Number($("seasonQuantity").value);  
+    const start = $("seasonStart").value;  
+    const end = $("seasonEnd").value;  
+  
+    if (price <= 0 || price >= Number(product.price)) {  
+        notify("Seasonal price must be lower than the regular product price.", true);  
+        return;  
+    }  
+  
+    if (quantity <= 0) {  
+        notify("Enter a valid promotion quantity.", true);  
+        return;  
+    }  
+  
+    if (new Date(end) <= new Date(start)) {  
+        notify("End date must be after start date.", true);  
+        return;  
+    }  
+  
+    const button = event.submitter;  
+    setLoading(button, true, "Save Seasonal Promotion");  
+  
+    try {  
+  
+        const payload = {  
+            seasonal_sale_name: $("seasonName").value.trim(),  
+            seasonal_sale_description: $("seasonDescription").value.trim(),  
+            seasonal_sale_price: price,  
+            seasonal_sale_quantity: quantity,  
+            seasonal_quantity_sold: 0,  
+            seasonal_start_date: new Date(start).toISOString(),  
+            seasonal_end_date: new Date(end).toISOString(),  
+            seasonal_is_active: true,  
+            updated_at: new Date().toISOString()  
+        };  
+  
+        const { error } = await db  
+            .from("products")  
+            .update(payload)  
+            .eq("id", productId);  
+  
+        if (error) throw error;  
+  
+        notify("Seasonal promotion saved successfully.");  
+  
+        $("seasonalForm").reset();  
+  
+        await loadProducts();  
+        await loadSeasonalSales();  
+  
+    } catch (error) {  
+  
+        notify("Could not save seasonal promotion: " + error.message, true);  
+  
+    } finally {  
+  
+        button.disabled = false;  
+        button.textContent = "Save Seasonal Promotion";  
+    }  
+});  
+  
+window.toggleSeason = async function (id, active) {  
+  
+    const { error } = await db  
+        .from("products")  
+        .update({ seasonal_is_active: active })  
+        .eq("id", id);  
+  
+    if (error) {  
+        notify(error.message, true);  
+        return;  
+    }  
+  
+    notify(active ? "Seasonal promotion activated." : "Seasonal promotion deactivated.");  
+    loadSeasonalSales();  
+};  
+  
+window.deleteSeason = async function (id) {  
+  
+    if (!confirm("Remove this seasonal promotion?")) return;  
+  
+    const { error } = await db  
+        .from("products")  
+        .update({  
+            seasonal_sale_name: null,  
+            seasonal_sale_description: null,  
+            seasonal_sale_price: null,  
+            seasonal_sale_quantity: 0,  
+            seasonal_quantity_sold: 0,  
+            seasonal_start_date: null,  
+            seasonal_end_date: null,  
+            seasonal_is_active: false  
+        })  
+        .eq("id", id);  
+  
+    if (error) {  
+        notify(error.message, true);  
+        return;  
+    }  
+  
+    notify("Seasonal promotion removed.");  
+    loadSeasonalSales();  
+};  
+  
+/* ORDERS */  
+  
+async function loadOrders() {  
+  
+    const { data, error } = await db  
+        .from("orders")  
+        .select("*")  
+        .order("created_at", { ascending: false });  
+  
+    if (error) {  
+  
+        console.error("Orders loading error:", error);  
+  
+        $("ordersTable").innerHTML = `  
+            <tr>  
+                <td colspan="6">  
+                    Could not load orders: ${escapeHTML(error.message)}  
+                </td>  
+            </tr>  
+        `;  
+  
+        return;  
+    }  
+  
+    orders = data || [];  
+  
+    renderOrders();  
+    updateOverviewCounts();  
+}  
+  
+function renderOrders() {  
+  
+    const search = ($("orderSearch").value || "").toLowerCase();  
+  
+    const filtered = orders.filter(o =>  
+        JSON.stringify(o).toLowerCase().includes(search)  
+    );  
+  
+    $("ordersTable").innerHTML = filtered.length  
+        ? filtered.map(o => `  
+            <tr>  
+  
+                <td>${escapeHTML(o.order_number || o.id)}</td>  
+  
+                <td>${escapeHTML(o.customer_name || "-")}</td>  
+  
+                <td>${money(o.total_amount)}</td>  
+  
+                <td>  
+                    <span class="badge ${  
+                        ["delivered", "payment_confirmed"].includes(  
+                            String(o.status || "").toLowerCase()  
+                        ) ? "good" : "bad"  
+                    }">  
+                        ${escapeHTML(o.status || "-")}  
+                    </span>  
+                </td>  
+  
+                <td>${dateText(o.created_at)}</td>  
+  
+                <td>  
+                    <button class="btn secondary"  
+                        onclick="viewOrder('${o.id}')">  
+                        Manage  
+                    </button>  
+                </td>  
+  
+            </tr>  
+        `).join("")  
+        : '<tr><td colspan="6" class="empty">No orders found.</td></tr>';  
+}  
+  
+$("orderSearch").addEventListener("input", renderOrders);  
+  
+$("refreshOrders").addEventListener("click", loadOrders);  
+  
+window.viewOrder = async function (id) {  
+  
+    const order = orders.find(o => String(o.id) === String(id));  
+  
+    if (!order) return;  
+  
+    currentOrderId = order.id;  
+  
+    $("orderModal").classList.add("open");  
+  
+    $("orderDetails").innerHTML = '<p>Loading order items...</p>';  
+  
+    const { data: items, error } = await db  
+        .from("order_items")  
+        .select("*")  
+        .eq("order_id", order.id);  
+  
+    if (error) {  
+        $("orderDetails").innerHTML =  
+            '<p>Could not load order items: ' +  
+            escapeHTML(error.message) + '</p>';  
+        return;  
+    }  
+  
+    const deliveryFee = Number(order.delivery_fee || 0);  
+  
+    $("orderDetails").innerHTML = `  
+  
+        <div class="order-block">  
+  
+            <h3>Order Information</h3>  
+  
+            <p><strong>Order Number:</strong>  
+                ${escapeHTML(order.order_number)}  
+            </p>  
+  
+            <p><strong>Order Date:</strong>  
+                ${dateText(order.created_at)}  
+            </p>  
+  
+            <p><strong>Current Status:</strong>  
+                ${escapeHTML(order.status)}  
+            </p>  
+  
+        </div>  
+  
+        <div class="order-block">  
+  
+            <h3>Customer Information</h3>  
+  
+            <p><strong>Name:</strong>  
+                ${escapeHTML(order.customer_name)}  
+            </p>  
+  
+            <p><strong>Phone:</strong>  
+                ${escapeHTML(order.customer_phone)}  
+            </p>  
+  
+            <p><strong>State:</strong>  
+                ${escapeHTML(order.delivery_state)}  
+            </p>  
+  
+            <p><strong>City:</strong>  
+                ${escapeHTML(order.delivery_city)}  
+            </p>  
+  
+            <p><strong>Area:</strong>  
+                ${escapeHTML(order.delivery_area)}  
+            </p>  
+  
+            <p><strong>Address:</strong>  
+                ${escapeHTML(order.delivery_address)}  
+            </p>  
+  
+            <p><strong>Landmark:</strong>  
+                ${escapeHTML(order.delivery_landmark || "Not provided")}  
+            </p>  
+  
+        </div>  
+  
+        <div class="order-block">  
+  
+            <h3>Ordered Products</h3>  
+  
+            ${items.length ? items.map(item => `  
+  
+                <div class="order-item">  
+  
+                    ${  
+                        item.product_image  
+                        ? `<img src="${escapeHTML(item.product_image)}" alt="">`  
+                        : ""  
+                    }  
+  
+                    <div class="order-item-info">  
+  
+                        <strong>${escapeHTML(item.product_name)}</strong>  
+  
+                        <p>Unit price: ${money(item.unit_price)}</p>  
+  
+                        <p>Quantity: ${Number(item.quantity)}</p>  
+  
+                        <p>Subtotal: ${money(item.line_total)}</p>  
+  
+                    </div>  
+  
+                </div>  
+  
+            `).join("") : '<p>No products found for this order.</p>'}  
+  
+        </div>  
+  
+        <div class="order-block">  
+  
+            <h3>Payment and Delivery</h3>  
+  
+            <p>Product Subtotal: <strong>${money(order.subtotal)}</strong></p>  
+  
+            <p>Current Delivery Fee:  
+                <strong>${money(order.delivery_fee)}</strong>  
+            </p>  
+  
+            <p>Total Amount:  
+                <strong>${money(order.total_amount)}</strong>  
+            </p>  
+  
+            <div class="order-controls">  
+  
+                <div class="field">  
+                    <label>Delivery Fee (₦)</label>  
+                    <input type="number"  
+                        id="orderDeliveryFee"  
+                        min="0"  
+                        step="0.01"  
+                        value="${deliveryFee}">  
+                </div>  
+  
+                <div class="field">  
+                    <label>Order Status</label>  
+  
+                    <select id="orderStatus">  
+  
+                        <option value="pending_confirmation">  
+                            Pending Confirmation  
+                        </option>  
+  
+                        <option value="payment_confirmed">  
+                            Payment Confirmed  
+                        </option>  
+  
+                        <option value="processing">  
+                            Processing  
+                        </option>  
+  
+                        <option value="out_for_delivery">  
+                            Out for Delivery  
+                        </option>  
+  
+                        <option value="delivered">  
+                            Delivered  
+                        </option>  
+  
+                        <option value="cancelled">  
+                            Cancelled  
+                        </option>  
+  
+                    </select>  
+                </div>  
+  
+                <div class="field full">  
+                    <label>Updated Total</label>  
+                    <input id="updatedOrderTotal"  
+                        readonly  
+                        value="${money(Number(order.subtotal || 0) + deliveryFee)}">  
+                </div>  
+  
+                <div class="full">  
+                    <button class="btn"  
+                        id="saveOrderChanges"  
+                        type="button">  
+                        Save Order Changes  
+                    </button>  
+                </div>  
+  
+            </div>  
+  
+        </div>  
+    `;  
+  
+    $("orderStatus").value = order.status || "pending_confirmation";  
+  
+    $("orderDeliveryFee").addEventListener("input", () => {  
+  
+        const fee = Number($("orderDeliveryFee").value || 0);  
+        const subtotal = Number(order.subtotal || 0);  
+  
+        $("updatedOrderTotal").value = money(subtotal + fee);  
+    });  
+  
+    $("saveOrderChanges").addEventListener("click", saveOrderChanges);  
+};  
+  
+async function saveOrderChanges() {  
+  
+    if (!currentOrderId) return;  
+  
+    const order = orders.find(o =>  
+        String(o.id) === String(currentOrderId)  
+    );  
+  
+    if (!order) return;  
+  
+    const deliveryFee = Number($("orderDeliveryFee").value);  
+    const status = $("orderStatus").value;  
+  
+    if (!Number.isFinite(deliveryFee) || deliveryFee < 0) {  
+        notify("Enter a valid delivery fee.", true);  
+        return;  
+    }  
+  
+    const button = $("saveOrderChanges");  
+  
+    setLoading(button, true, "Save Order Changes");  
+  
+    try {  
+  
+        const subtotal = Number(order.subtotal || 0);  
+  
+        const { error } = await db  
+            .from("orders")  
+            .update({  
+                delivery_fee: deliveryFee,  
+                total_amount: subtotal + deliveryFee,  
+                status: status  
+            })  
+            .eq("id", currentOrderId);  
+  
+        if (error) throw error;  
+  
+        notify("Order updated successfully.");  
+  
+        $("orderModal").classList.remove("open");  
+  
+        await loadOrders();  
+  
+    } catch (error) {  
+  
+        notify("Could not update order: " + error.message, true);  
+  
+    } finally {  
+  
+        button.disabled = false;  
+        button.textContent = "Save Order Changes";  
+    }  
+}  
+  
+$("closeOrderModal").addEventListener("click", () => {  
+    $("orderModal").classList.remove("open");  
+    currentOrderId = null;  
+});  
+  
+/* CUSTOMERS */  
+  
+async function loadCustomers() {  
+  
+    const { data, error } = await db  
+        .from("profiles")  
+        .select("*")  
+        .order("created_at", { ascending: false });  
+  
+    if (error) {  
+        $("customersTable").innerHTML =  
+            '<tr><td colspan="4">' +  
+            escapeHTML(error.message) + '</td></tr>';  
+        return;  
+    }  
+  
+    customers = data || [];  
+  
+    renderCustomers();  
+    updateOverviewCounts();  
+}  
+  
+function renderCustomers() {  
+  
+    const search = ($("customerSearch").value || "").toLowerCase();  
+  
+    const filtered = customers.filter(c =>  
+        String(c.full_name || "").toLowerCase().includes(search) ||  
+        String(c.phone || "").toLowerCase().includes(search)  
+    );  
+  
+    $("customersTable").innerHTML = filtered.length  
+        ? filtered.map(c => `  
+            <tr>  
+                <td>${escapeHTML(c.full_name || "-")}</td>  
+                <td>${escapeHTML(c.phone || "-")}</td>  
+                <td>${escapeHTML(c.id)}</td>  
+                <td>${dateText(c.created_at)}</td>  
+            </tr>  
+        `).join("")  
+        : '<tr><td colspan="4" class="empty">No customers found.</td></tr>';  
+}  
+  
+$("customerSearch").addEventListener("input", renderCustomers);  
+  
+/* ADMINISTRATOR MANAGEMENT */  
+  
+async function adminAction(action, extra = {}) {  
+  
+    const { data, error } = await db.functions.invoke(  
+        "admin-management",  
+        { body: { action, ...extra } }  
+    );  
+  
+    if (error) {  
+        throw new Error(error.message || "Administrator request failed.");  
+    }  
+  
+    if (data?.error) {  
+        throw new Error(data.error);  
+    }  
+  
+    return data;  
+}  
+  
+async function loadAdmins() {  
+  
+    $("adminsTable").innerHTML =  
+        '<tr><td colspan="6" class="empty">Loading administrators...</td></tr>';  
+  
+    try {  
+  
+        const result = await adminAction("list");  
+        const list = result.admins || [];  
+  
+        $("adminsTable").innerHTML = list.length  
+            ? list.map(a => {  
+  
+                const protectedAccount = a.role === "super_admin";  
+  
+                let actions = "";  
+  
+                if (  
+                    isSuperAdmin() &&  
+                    !protectedAccount &&  
+                    a.user_id !== currentAdmin.user_id  
+                ) {  
+  
+                    actions = a.is_active  
+                        ? `<button class="btn secondary"  
+                             onclick="changeAdminStatus('${a.user_id}','suspend')">  
+                             Suspend  
+                           </button>`  
+                        : `<button class="btn secondary"  
+                             onclick="changeAdminStatus('${a.user_id}','reactivate')">  
+                             Reactivate  
+                           </button>`;  
+  
+                    actions += `  
+                        <button class="btn danger"  
+                            onclick="removeAdmin('${a.user_id}')">  
+                            Remove  
+                        </button>  
+                    `;  
+  
+                } else if (protectedAccount) {  
+  
+                    actions = '<span class="small-note">Protected account</span>';  
+                }  
+  
+                return `  
+                    <tr>  
+  
+                        <td>${escapeHTML(a.full_name || "-")}</td>  
+                        <td>${escapeHTML(a.email || "-")}</td>  
+                        <td>${escapeHTML(a.role)}</td>  
+                        <td>${dateText(a.created_at)}</td>  
+  
+                        <td>  
+                            <span class="badge ${a.is_active ? "good" : "bad"}">  
+                                ${a.is_active ? "Active" : "Suspended"}  
+                            </span>  
+                        </td>  
+  
+                        <td>  
+                            <div class="actions">${actions || "-"}</div>  
+                        </td>  
+  
+                    </tr>  
+                `;  
+  
+            }).join("")  
+            : '<tr><td colspan="6" class="empty">No administrators found.</td></tr>';  
+  
+    } catch (error) {  
+  
+        console.error(error);  
+  
+        $("adminsTable").innerHTML = `  
+            <tr>  
+                <td colspan="6" class="empty">  
+                    ${escapeHTML(error.message)}  
+                </td>  
+            </tr>  
+        `;  
+    }  
+}  
+  
+$("refreshAdmins").addEventListener("click", loadAdmins);  
+  
+$("adminForm").addEventListener("submit", async event => {  
+  
+    event.preventDefault();  
+  
+    if (!isSuperAdmin()) {  
+        notify("Only the Super Admin can add administrators.", true);  
+        return;  
+    }  
+  
+    const name = $("newAdminName").value.trim();  
+    const email = $("newAdminEmail").value.trim().toLowerCase();  
+  
+    if (!name || !email) {  
+        notify("Enter the administrator's name and email.", true);  
+        return;  
+    }  
+  
+    const button = $("addAdminBtn");  
+  
+    setLoading(button, true, "Invite Administrator");  
+  
+    try {  
+  
+        await adminAction("invite", {  
+            full_name: name,  
+            email  
+        });  
+  
+        notify("Administrator invitation sent successfully.");  
+  
+        $("adminForm").reset();  
+  
+        await loadAdmins();  
+  
+    } catch (error) {  
+  
+        notify("Could not invite administrator: " + error.message, true);  
+  
+    } finally {  
+  
+        button.disabled = false;  
+        button.textContent = "Invite Administrator";  
+    }  
+});  
+  
+window.changeAdminStatus = async function (userId, action) {  
+  
+    if (!isSuperAdmin()) {  
+        notify("Only the Super Admin can change administrator status.", true);  
+        return;  
+    }  
+  
+    const verb = action === "suspend" ? "suspend" : "reactivate";  
+  
+    if (!confirm("Are you sure you want to " + verb + " this administrator?")) {  
+        return;  
+    }  
+  
+    try {  
+  
+        await adminAction(action, { user_id: userId });  
+  
+        notify(  
+            "Administrator " +  
+            (action === "suspend" ? "suspended." : "reactivated.")  
+        );  
+  
+        await loadAdmins();  
+  
+    } catch (error) {  
+        notify(error.message, true);  
+    }  
+};  
+  
+window.removeAdmin = async function (userId) {  
+  
+    if (!isSuperAdmin()) {  
+        notify("Only the Super Admin can remove administrators.", true);  
+        return;  
+    }  
+  
+    if (!confirm(  
+        "Remove this person's administrator access? Their customer account and order history will remain."  
+    )) {  
+        return;  
+    }  
+  
+    try {  
+  
+        await adminAction("delete", { user_id: userId });  
+  
+        notify("Administrator access removed. Their customer account has been preserved.");  
+  
+        await loadAdmins();  
+  
+    } catch (error) {  
+        notify(error.message, true);  
+    }  
+};  
+  
+/* OVERVIEW */  
+  
+function updateProductCounts() {  
+  
+    $("statProducts").textContent = products.length;  
+  
+    $("statInStock").textContent =  
+        products.filter(p => Number(p.stock) > 0).length;  
+  
+    $("statOutStock").textContent =  
+        products.filter(p => Number(p.stock) <= 0).length;  
+}  
+  
+function updateOverviewCounts() {  
+  
+    updateProductCounts();  
+  
+    $("statOrders").textContent = orders.length;  
+    $("statCustomers").textContent = customers.length;  
+  
+    const pending = orders.filter(o =>  
+        [  
+            "pending",  
+            "pending_confirmation",  
+            "awaiting_payment"  
+        ].includes(String(o.status || "").toLowerCase())  
+    );  
+  
+    const delivered = orders.filter(o =>  
+        String(o.status || "").toLowerCase() === "delivered"  
+    );  
+  
+    const revenue = delivered.reduce(  
+        (sum, o) => sum + Number(o.total_amount || 0),  
+        0  
+    );  
+  
+    $("statPending").textContent = pending.length;  
+    $("statDelivered").textContent = delivered.length;  
+  
+    $("statRevenue").textContent = money(revenue);  
+    $("reportRevenue").textContent = money(revenue);  
+  
+    $("recentOrders").innerHTML = orders.slice(0, 5).map(o => `  
+        <tr>  
+            <td>${escapeHTML(o.order_number || o.id)}</td>  
+            <td>${escapeHTML(o.customer_name || "-")}</td>  
+            <td>${money(o.total_amount)}</td>  
+            <td>${escapeHTML(o.status || "-")}</td>  
+            <td>${dateText(o.created_at)}</td>  
+        </tr>  
+    `).join("") || `  
+        <tr>  
+            <td colspan="5" class="empty">No recent orders.</td>  
+        </tr>  
+    `;  
+}  
+  
+async function loadOverview() {  
+  
+    await Promise.all([  
+        loadProducts(),  
+        loadOrders(),  
+        loadCustomers()  
+    ]);  
+  
+    updateOverviewCounts();  
+}  
+  
+/* AUTOMATIC PROMOTION EXPIRY */  
+  
+async function expirePromotions() {  
+  
+    const now = new Date().toISOString();  
+  
+    const { error: flashError } = await db  
+        .from("flash_sales")  
+        .update({ is_active: false })  
+        .eq("is_active", true)  
+        .lt("end_date", now);  
+  
+    if (flashError) {  
+        console.warn("Flash expiry:", flashError);  
+    }  
+  
+    const { error: seasonError } = await db  
+        .from("products")  
+        .update({ seasonal_is_active: false })  
+        .eq("seasonal_is_active", true)  
+        .lt("seasonal_end_date", now);  
+  
+    if (seasonError) {  
+        console.warn("Season expiry:", seasonError);  
+    }  
+}  
+  
+/* INITIALIZATION */  
+  
+async function init() {  
+  
+    const allowed = await verifyAdmin();  
+  
+    if (!allowed) return;  
+  
+    await loadCategories();  
+  
+    await expirePromotions();  
+  
+    await Promise.all([  
+        loadProducts(),  
+        loadOrders(),  
+        loadCustomers()  
+    ]);  
+  
+    updateOverviewCounts();  
+}  
+  
+init();  
+  
+})();  
+</script>  </body>  
+</html>
