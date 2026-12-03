@@ -1,0 +1,435 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000000"><title>Create Account | GEOWi'S OUTLOOK</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../supabase-config.js"></script><style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #FFFFFF;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: #000000;
+}
+
+header {
+    background: #000000;
+    padding: 20px 6%;
+}
+
+.logo {
+    color: #FF0000;
+    font-size: 19px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.container {
+    width: 100%;
+    max-width: 450px;
+    margin: auto;
+    padding: 35px 20px;
+}
+
+.form-box {
+    background: #FFFFFF;
+    padding: 35px 28px;
+    border: 1px solid #EEEEEE;
+    border-radius: 5px;
+}
+
+h1 {
+    font-size: 26px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #777777;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 28px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #DDDDDD;
+    border-radius: 4px;
+    font-size: 14px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #FF0000;
+}
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 65px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: auto;
+    margin: 0;
+    padding: 5px;
+    background: transparent;
+    color: #FF0000;
+    border: none;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button.submit-button {
+    width: 100%;
+    padding: 15px;
+    background: #000000;
+    color: #FFFFFF;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 8px;
+    border-radius: 4px;
+    transition: 0.3s;
+}
+
+button.submit-button:hover {
+    background: #FF0000;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.message {
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 15px;
+    display: none;
+    padding: 12px;
+    border-radius: 4px;
+}
+
+.error {
+    display: block;
+    background: #FFF0F0;
+    color: #B00020;
+}
+
+.success {
+    display: block;
+    background: #EFFAF0;
+    color: #217A35;
+}
+
+.login-link {
+    text-align: center;
+    margin-top: 23px;
+    font-size: 13px;
+    color: #777777;
+}
+
+.login-link a {
+    color: #FF0000;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.back-link {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    color: #777777;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.back-link:hover,
+.login-link a:hover {
+    color: #000000;
+}
+
+footer {
+    text-align: center;
+    background: #000000;
+    color: #AAAAAA;
+    padding: 20px;
+    font-size: 12px;
+}
+
+@media(max-width: 400px) {
+    .form-box {
+        padding: 28px 20px;
+    }
+}
+</style></head><body><header>
+    <div class="logo">GEOWi'S OUTLOOK</div>
+</header><main class="container"><div class="form-box">
+
+    <h1>Create Account</h1>
+
+    <p class="subtitle">
+        Create your account to manage your orders and enjoy a better shopping experience.
+    </p>
+
+    <form id="registerForm">
+
+        <div class="form-group">
+            <label for="fullName">Full Name</label>
+            <input
+                type="text"
+                id="fullName"
+                placeholder="Enter your full name"
+                required
+                minlength="2"
+                autocomplete="name"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email address"
+                required
+                autocomplete="email"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input
+                type="tel"
+                id="phone"
+                placeholder="Enter your phone number"
+                required
+                autocomplete="tel"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+
+            <div class="password-wrapper">
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Create a password"
+                    required
+                    minlength="8"
+                    autocomplete="new-password"
+                >
+
+                <button
+                    type="button"
+                    class="toggle-password"
+                    data-target="password"
+                >Show</button>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+
+            <div class="password-wrapper">
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    placeholder="Enter your password again"
+                    required
+                    minlength="8"
+                    autocomplete="new-password"
+                >
+
+                <button
+                    type="button"
+                    class="toggle-password"
+                    data-target="confirmPassword"
+                >Show</button>
+            </div>
+        </div>
+
+        <button
+            type="submit"
+            class="submit-button"
+            id="registerBtn"
+        >
+            CREATE ACCOUNT
+        </button>
+
+        <div id="message" class="message"></div>
+
+    </form>
+
+    <div class="login-link">
+        Already have an account?
+        <a href="login.html">Log In</a>
+    </div>
+
+    <a href="../index.html" class="back-link">
+        Back to Store
+    </a>
+
+</div>
+
+</main><footer>
+    GEOWi'S OUTLOOK<br>
+    Look good, smell good, feel good.
+</footer><script>
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+);
+
+const registerForm = document.getElementById("registerForm");
+const registerBtn = document.getElementById("registerBtn");
+const message = document.getElementById("message");
+
+
+function showMessage(text, type) {
+    message.textContent = text;
+    message.className = "message " + type;
+}
+
+
+document.querySelectorAll(".toggle-password").forEach(button => {
+
+    button.addEventListener("click", function() {
+
+        const input = document.getElementById(this.dataset.target);
+
+        const isHidden = input.type === "password";
+
+        input.type = isHidden ? "text" : "password";
+
+        this.textContent = isHidden ? "Hide" : "Show";
+
+    });
+
+});
+
+
+registerForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const fullName = document.getElementById("fullName").value.trim();
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const phone = document.getElementById("phone").value.trim();
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+
+    if (fullName.length < 2) {
+        showMessage("Please enter your full name.", "error");
+        return;
+    }
+
+    if (password.length < 8) {
+        showMessage("Password must contain at least 8 characters.", "error");
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        showMessage("Your passwords do not match.", "error");
+        return;
+    }
+
+
+    registerBtn.disabled = true;
+    registerBtn.textContent = "CREATING ACCOUNT...";
+
+
+    try {
+
+        const { data, error } = await supabaseClient.auth.signUp({
+
+            email: email,
+
+            password: password,
+
+            options: {
+
+                data: {
+                    full_name: fullName,
+                    name: fullName,
+                    phone: phone
+                }
+
+            }
+
+        });
+
+
+        if (error) throw error;
+
+
+        if (data.session && data.user) {
+
+            showMessage(
+                "Account created successfully. Welcome, " +
+                fullName.split(/\s+/)[0] +
+                "! Redirecting...",
+                "success"
+            );
+
+            setTimeout(() => {
+                window.location.href = "dashboard.html";
+            }, 1200);
+
+        } else {
+
+            showMessage(
+                "Account created successfully. Please check your email for a confirmation link before logging in.",
+                "success"
+            );
+
+            registerBtn.textContent = "ACCOUNT CREATED";
+
+        }
+
+    } catch (error) {
+
+        console.error("Registration error:", error);
+
+        showMessage(
+            error.message || "Unable to create your account.",
+            "error"
+        );
+
+        registerBtn.disabled = false;
+        registerBtn.textContent = "CREATE ACCOUNT";
+
+    }
+
+});
+
+</script></body>
+</html>

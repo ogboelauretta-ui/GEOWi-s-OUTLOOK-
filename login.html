@@ -1,0 +1,505 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000000">
+<title>Login | GEOWi'S OUTLOOK</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../supabase-config.js"></script><style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --black: #000000;
+    --red: #FF0000;
+    --white: #FFFFFF;
+    --background: #f7f7f7;
+    --muted: #777777;
+    --border: #e5e5e5;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--background);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    background: var(--black);
+    padding: 20px 6%;
+}
+
+.logo {
+    color: var(--white);
+    font-size: 19px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.logo span {
+    color: var(--red);
+}
+
+.container {
+    width: 100%;
+    max-width: 450px;
+    margin: auto;
+    padding: 35px 20px;
+}
+
+.form-box {
+    background: var(--white);
+    padding: 35px 28px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+}
+
+h1 {
+    font-size: 26px;
+    margin-bottom: 10px;
+    color: var(--black);
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 28px;
+}
+
+.form-group {
+    margin-bottom: 19px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: var(--black);
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    outline: none;
+}
+
+input:focus {
+    border-color: var(--red);
+}
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 65px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: auto;
+    margin: 0;
+    padding: 5px;
+    background: transparent;
+    color: var(--red);
+    border: none;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.forgot {
+    display: block;
+    text-align: right;
+    font-size: 12px;
+    color: var(--red);
+    text-decoration: none;
+    margin-top: -8px;
+    margin-bottom: 20px;
+}
+
+.forgot:hover {
+    text-decoration: underline;
+}
+
+button.login-button {
+    width: 100%;
+    padding: 15px;
+    background: var(--black);
+    color: var(--white);
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    border-radius: 4px;
+    transition: 0.3s;
+}
+
+button.login-button:hover {
+    background: var(--red);
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.message {
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 15px;
+    display: none;
+    padding: 12px;
+    border-radius: 4px;
+}
+
+.error {
+    display: block;
+    background: #fff0f0;
+    color: #b00020;
+}
+
+.success {
+    display: block;
+    background: #effaf0;
+    color: #217a35;
+}
+
+.register-link {
+    text-align: center;
+    margin-top: 23px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.register-link a {
+    color: var(--red);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.register-link a:hover {
+    text-decoration: underline;
+}
+
+.back-link {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.back-link:hover {
+    color: var(--red);
+}
+
+footer {
+    text-align: center;
+    background: var(--black);
+    color: #aaa;
+    padding: 20px;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+footer span {
+    color: var(--red);
+}
+
+@media(max-width: 400px) {
+    .form-box {
+        padding: 28px 20px;
+    }
+}
+</style></head><body><header>
+    <div class="logo">
+        GEOWi'S <span>OUTLOOK</span>
+    </div>
+</header><main class="container"><div class="form-box"><h1>Welcome Back</h1>
+
+<p class="subtitle">
+    Log in to your account to view your orders and manage your shopping experience.
+</p>
+
+<form id="loginForm">
+
+    <div class="form-group">
+        <label for="email">Email Address</label>
+
+        <input
+            type="email"
+            id="email"
+            placeholder="Enter your email address"
+            autocomplete="email"
+            required
+        >
+    </div>
+
+    <div class="form-group">
+        <label for="password">Password</label>
+
+        <div class="password-wrapper">
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button
+                type="button"
+                class="toggle-password"
+                id="togglePassword"
+            >
+                Show
+            </button>
+
+        </div>
+    </div>
+
+    <a href="#" class="forgot" id="forgotPassword">
+        Forgot Password?
+    </a>
+
+    <button
+        type="submit"
+        class="login-button"
+        id="loginBtn"
+    >
+        LOG IN
+    </button>
+
+    <div id="message" class="message"></div>
+
+</form>
+
+<div class="register-link">
+    Don't have an account?
+    <a href="register.html">Create Account</a>
+</div>
+
+<a href="../index.html" class="back-link">
+    Back to Store
+</a>
+
+</div>
+</main><footer>
+    GEOWi'S OUTLOOK<br>
+    Look good, smell good, feel good.
+</footer><script>
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+);
+
+const loginForm = document.getElementById("loginForm");
+const loginBtn = document.getElementById("loginBtn");
+const message = document.getElementById("message");
+const passwordInput = document.getElementById("password");
+const togglePassword = document.getElementById("togglePassword");
+
+function showMessage(text, type) {
+    message.textContent = text;
+    message.className = "message " + type;
+}
+
+function getFirstName(fullName, email) {
+    if (fullName && fullName.trim()) {
+        return fullName.trim().split(/\s+/)[0];
+    }
+
+    return email ? email.split("@")[0] : "there";
+}
+
+
+// SHOW AND HIDE PASSWORD
+
+togglePassword.addEventListener("click", function() {
+
+    const isHidden = passwordInput.type === "password";
+
+    passwordInput.type = isHidden ? "text" : "password";
+
+    togglePassword.textContent = isHidden ? "Hide" : "Show";
+
+});
+
+
+// LOGIN AND ROLE REDIRECTION
+
+loginForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+    const password = passwordInput.value;
+
+    loginBtn.disabled = true;
+    loginBtn.textContent = "LOGGING IN...";
+
+    message.className = "message";
+
+    try {
+
+        const { data, error } =
+            await supabaseClient.auth.signInWithPassword({
+                email,
+                password
+            });
+
+        if (error) throw error;
+
+        if (!data.user) {
+            throw new Error("Unable to verify your account.");
+        }
+
+        const userId = data.user.id;
+
+        // CHECK WHETHER THIS USER IS AN ACTIVE ADMIN
+
+        const { data: admin, error: adminError } =
+            await supabaseClient
+                .from("admins")
+                .select("user_id, role, is_active")
+                .eq("user_id", userId)
+                .eq("is_active", true)
+                .maybeSingle();
+
+        if (adminError) {
+            throw new Error(
+                "Login succeeded, but administrator access could not be verified. Check your admins table permissions. " +
+                adminError.message
+            );
+        }
+
+        // GET REGISTERED CUSTOMER NAME
+
+        const { data: profile, error: profileError } =
+            await supabaseClient
+                .from("profiles")
+                .select("full_name")
+                .eq("id", userId)
+                .maybeSingle();
+
+        if (profileError) {
+            console.error("Profile lookup:", profileError.message);
+        }
+
+        const firstName = getFirstName(
+            profile?.full_name,
+            data.user.email
+        );
+
+        if (admin) {
+
+            if (!["super_admin", "admin"].includes(admin.role)) {
+                throw new Error("Your administrator role is invalid.");
+            }
+
+            showMessage(
+                `Welcome back, ${firstName}! Opening your admin dashboard...`,
+                "success"
+            );
+
+            setTimeout(() => {
+                window.location.replace("../admin/dashboard.html");
+            }, 1200);
+
+        } else {
+
+            showMessage(
+                `Welcome back, ${firstName}! Redirecting to your account...`,
+                "success"
+            );
+
+            setTimeout(() => {
+                window.location.replace("dashboard.html");
+            }, 1200);
+
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(
+            error.message || "Unable to log in.",
+            "error"
+        );
+
+        loginBtn.disabled = false;
+        loginBtn.textContent = "LOG IN";
+
+    }
+
+});
+
+
+// FORGOT PASSWORD
+
+document.getElementById("forgotPassword")
+.addEventListener("click", async function(event) {
+
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+
+    if (!email) {
+
+        showMessage(
+            "Enter your email address first.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    try {
+
+        const { error } =
+            await supabaseClient.auth.resetPasswordForEmail(email, {
+
+                redirectTo: window.location.origin +
+                    window.location.pathname.replace(
+                        "login.html",
+                        "reset-password.html"
+                    )
+
+            });
+
+        if (error) throw error;
+
+        showMessage(
+            "Password reset instructions have been sent to your email.",
+            "success"
+        );
+
+    } catch (error) {
+
+        showMessage(
+            error.message || "Unable to send reset email.",
+            "error"
+        );
+
+    }
+
+});
+
+</script></body>
+</html>

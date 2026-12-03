@@ -1,0 +1,1062 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000000"><title>GEOWi'S OUTLOOK | Online Store</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --black: #000000;
+    --white: #FFFFFF;
+    --red: #FF0000;
+    --text: #171717;
+    --muted: #777777;
+    --border: #e8e8e8;
+    --light: #f7f7f7;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--white);
+    color: var(--text);
+    overflow-x: hidden;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+
+/* ANNOUNCEMENT */
+
+.announcement-bar {
+    background: var(--black);
+    color: var(--white);
+    text-align: center;
+    padding: 12px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    font-weight: 600;
+}
+
+
+/* HEADER */
+
+.site-header {
+    background: var(--white);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+
+.header-top {
+    min-height: 90px;
+    padding: 12px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.site-logo {
+    width: 65px !important;
+    height: 55px !important;
+    max-width: 65px !important;
+    object-fit: contain;
+    display: block;
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.brand-name {
+    font-family: Georgia, serif;
+    font-weight: bold;
+    font-size: 23px;
+}
+
+.brand-tagline {
+    font-size: 11px;
+    font-style: italic;
+    color: var(--black);
+}
+
+.brand-tagline span {
+    color: var(--red);
+    font-weight: bold;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.account-link {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.account-link:hover {
+    color: var(--red);
+}
+
+.register-link {
+    background: var(--black);
+    color: var(--white);
+    padding: 11px 16px;
+    font-size: 12px;
+    border-radius: 3px;
+    transition: 0.3s;
+}
+
+.register-link:hover {
+    background: var(--red);
+}
+
+.cart-button {
+    display: inline-block;
+    background: var(--red);
+    color: var(--white);
+    border: none;
+    padding: 11px 16px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.cart-button:hover {
+    background: var(--black);
+}
+
+#cartCount {
+    background: var(--white);
+    color: var(--red);
+    border-radius: 50%;
+    padding: 3px 7px;
+    margin-left: 4px;
+    font-size: 11px;
+}
+
+
+/* SEARCH */
+
+.search-area {
+    display: flex;
+    max-width: 650px;
+    margin: 0 auto 12px;
+    padding: 0 15px;
+}
+
+.search-area input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 16px;
+    border: 1px solid var(--border);
+    background: var(--light);
+    border-radius: 25px 0 0 25px;
+    outline: none;
+    font-size: 13px;
+}
+
+.search-area input:focus {
+    border-color: var(--red);
+}
+
+.search-area button {
+    background: var(--black);
+    color: var(--white);
+    border: none;
+    padding: 0 22px;
+    border-radius: 0 25px 25px 0;
+    font-size: 12px;
+}
+
+
+/* NAVIGATION */
+
+.main-navigation {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 45px;
+    padding: 15px;
+    border-top: 1px solid var(--border);
+}
+
+.main-navigation a {
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding-bottom: 5px;
+}
+
+.main-navigation a:hover,
+.main-navigation a.active {
+    color: var(--red);
+    border-bottom: 2px solid var(--red);
+}
+
+
+/* HERO */
+
+.hero-section {
+    min-height: 430px;
+    display: flex;
+    align-items: center;
+    padding: 55px 5%;
+    position: relative;
+    overflow: hidden;
+    color: var(--white);
+    background: var(--black);
+}
+
+/* CLEAR BACKGROUND IMAGE */
+
+.hero-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background-image: url("IMG-20250618-WA0066.jpg");
+    background-size: cover;
+    background-position: center 35%;
+    background-repeat: no-repeat;
+
+    z-index: 0;
+}
+
+/* DARK OVERLAY */
+
+.hero-section::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(
+        90deg,
+        rgba(0,0,0,0.70),
+        rgba(0,0,0,0.25)
+    );
+
+    z-index: 1;
+}
+
+/* HERO TEXT */
+
+.hero-content {
+    max-width: 620px;
+    position: relative;
+    z-index: 2;
+}
+
+.hero-label {
+    color: var(--white);
+    font-size: 12px;
+    letter-spacing: 3px;
+    margin-bottom: 18px;
+    font-weight: bold;
+}
+
+.hero-content h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(38px, 5vw, 58px);
+    line-height: 1.12;
+    margin-bottom: 8px;
+}
+
+.hero-content h1 span {
+    color: var(--red);
+    display: block;
+}
+
+.hero-content > p:not(.hero-label) {
+    font-size: 16px;
+    line-height: 1.8;
+    margin-top: 15px;
+    color: #eeeeee;
+}
+
+.shop-button {
+    display: inline-block;
+    margin-top: 25px;
+    background: var(--red);
+    color: var(--white);
+    padding: 15px 27px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.shop-button:hover {
+    background: var(--white);
+    color: var(--black);
+}
+
+
+/* SEASONAL PROMOTION */
+
+.seasonal-promotion {
+    min-height: 250px;
+    padding: 45px 7%;
+    display: flex;
+    align-items: center;
+    color: var(--white);
+
+    background:
+        linear-gradient(rgba(0,0,0,.75),rgba(0,0,0,.75)),
+        url("https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=1600&q=85");
+
+    background-size: cover;
+    background-position: center;
+}
+
+.promotion-content {
+    max-width: 650px;
+}
+
+.promotion-label {
+    color: var(--red);
+    letter-spacing: 3px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.promotion-content h1 {
+    font-family: Georgia, serif;
+    font-size: 38px;
+    margin: 12px 0;
+}
+
+.promotion-button {
+    display: inline-block;
+    background: var(--red);
+    color: var(--white);
+    padding: 12px 24px;
+    margin-top: 20px;
+    font-size: 12px;
+    border-radius: 25px;
+}
+
+
+/* GENERAL SECTIONS */
+
+.store-section {
+    max-width: 1300px;
+    margin: auto;
+    padding: 50px 25px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.section-label {
+    color: var(--red);
+    font-size: 10px;
+    letter-spacing: 3px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.section-heading h2 {
+    font-family: Georgia, serif;
+    font-size: 30px;
+    color: var(--black);
+    margin-bottom: 7px;
+}
+
+.section-heading p:not(.section-label) {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.view-all {
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.view-all:hover {
+    color: var(--red);
+}
+
+
+/* CATEGORIES */
+
+#categories {
+    max-width: 100%;
+    padding: 25px 5%;
+    background: var(--white);
+}
+
+#categories .section-heading {
+    display: none;
+}
+
+.category-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.category-item {
+    position: relative;
+    min-height: 170px;
+    padding: 0;
+    overflow: hidden;
+    border: none;
+    border-radius: 9px;
+    background: var(--black);
+    color: var(--white);
+    text-align: left;
+    font-size: 15px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.category-item::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: 0.4s;
+}
+
+.category-item:nth-child(1)::before {
+    background-image:
+        url("https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=700&q=85");
+}
+
+.category-item:nth-child(2)::before {
+    background-image:
+        url("https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=700&q=85");
+}
+
+.category-item:nth-child(3)::before {
+    background-image:
+        url("https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=85");
+}
+
+.category-item::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to top,
+        rgba(0,0,0,0.85),
+        rgba(0,0,0,0.05)
+    );
+}
+
+.category-item span {
+    position: absolute;
+    bottom: 18px;
+    left: 18px;
+    z-index: 2;
+}
+
+.category-item:hover::before {
+    transform: scale(1.08);
+}
+
+.category-item:hover {
+    outline: 2px solid var(--red);
+}
+
+.category-item.active {
+    outline: 2px solid var(--red);
+}
+
+
+/* PRODUCT GRID */
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.product-grid > * {
+    min-width: 0;
+}
+
+.loading-message {
+    color: var(--muted);
+    font-size: 13px;
+    padding: 20px 0;
+}
+
+#noProducts {
+    text-align: center;
+    padding: 35px;
+    color: var(--muted);
+}
+
+
+/* PRODUCT SORT */
+
+#sortProducts {
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    font-size: 12px;
+    outline: none;
+    border-radius: 4px;
+}
+
+#sortProducts:focus {
+    border-color: var(--red);
+}
+
+
+/* FLASH SALES */
+
+#flashSales {
+    background: var(--light);
+    max-width: 100%;
+    padding-left: max(25px, calc((100% - 1250px)/2));
+    padding-right: max(25px, calc((100% - 1250px)/2));
+}
+
+
+/* FOOTER */
+
+.site-footer {
+    position: relative;
+    overflow: hidden;
+    background: var(--black);
+    color: var(--white);
+    text-align: center;
+    padding: 45px 20px 25px;
+}
+
+.footer-brand {
+    font-family: Georgia, serif;
+    font-size: 25px;
+    color: var(--white);
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.footer-content > p {
+    font-size: 13px;
+    color: #cccccc;
+}
+
+.footer-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 25px;
+    margin: 25px 0;
+}
+
+.footer-links a {
+    font-size: 12px;
+}
+
+.footer-links a:hover {
+    color: var(--red);
+}
+
+.copyright {
+    border-top: 1px solid #333333;
+    padding-top: 20px;
+    margin-top: 20px;
+    font-size: 11px !important;
+}
+
+
+/* NOTIFICATIONS */
+
+.notification {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--black);
+    color: var(--white);
+    padding: 13px 22px;
+    z-index: 1000;
+    font-size: 13px;
+    border-left: 3px solid var(--red);
+}
+
+
+/* TABLET */
+
+@media (max-width: 900px) {
+
+    .product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .hero-section {
+        min-height: 400px;
+    }
+
+    .category-item {
+        min-height: 145px;
+    }
+
+}
+
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .announcement-bar {
+        font-size: 9px;
+        padding: 10px 5px;
+    }
+
+    .header-top {
+        min-height: 65px;
+        padding: 8px 12px;
+        gap: 8px;
+    }
+
+    .brand {
+        gap: 6px;
+    }
+
+    .site-logo {
+        width: 42px !important;
+        height: 40px !important;
+        max-width: 42px !important;
+    }
+
+    .brand-name {
+        font-size: 14px;
+    }
+
+    .brand-tagline {
+        font-size: 8px;
+    }
+
+    .header-actions {
+        gap: 10px;
+    }
+
+    .account-link {
+        font-size: 11px;
+    }
+
+    .register-link {
+        display: none;
+    }
+
+    .cart-button {
+        padding: 9px 10px;
+        font-size: 11px;
+    }
+
+    .search-area {
+        margin-bottom: 12px;
+    }
+
+    .search-area input {
+        padding: 11px;
+        font-size: 11px;
+    }
+
+    .search-area button {
+        padding: 0 14px;
+        font-size: 11px;
+    }
+
+    .main-navigation {
+        gap: 25px;
+        padding: 13px 15px;
+        overflow-x: auto;
+        justify-content: flex-start;
+        white-space: nowrap;
+    }
+
+    .main-navigation a {
+        font-size: 10px;
+    }
+
+    .hero-section {
+        min-height: 390px;
+        padding: 40px 22px;
+    }
+
+    .hero-section::before {
+        background-position: 60% center;
+    }
+
+    .hero-content h1 {
+        font-size: 38px;
+    }
+
+    .hero-content > p:not(.hero-label) {
+        font-size: 13px;
+    }
+
+    .shop-button {
+        padding: 13px 22px;
+        font-size: 11px;
+    }
+
+    .store-section {
+        padding: 38px 15px;
+    }
+
+    .section-heading h2 {
+        font-size: 25px;
+    }
+
+    #categories {
+        padding: 18px 12px;
+    }
+
+    .category-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .category-item {
+        min-height: 105px;
+        border-radius: 6px;
+        font-size: 10px;
+    }
+
+    .category-item span {
+        left: 8px;
+        bottom: 10px;
+    }
+
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    #sortProducts {
+        width: 100%;
+    }
+
+    .footer-links {
+        gap: 17px;
+    }
+
+    .footer-brand {
+        font-size: 21px;
+    }
+
+}
+
+</style></head><body><!-- ANNOUNCEMENT --><div class="announcement-bar">
+    December Specials: Shop More, Save More!
+</div><!-- HEADER --><header class="site-header"><div class="header-top">
+
+    <a href="index.html" class="brand">
+
+        <img
+            src="IMG-20251004-WA0048.jpg"
+            alt="GEOWi'S OUTLOOK"
+            class="site-logo"
+            width="65"
+            height="55"
+        >
+
+        <div class="brand-text">
+
+            <span class="brand-name">
+                GEOWi'S OUTLOOK
+            </span>
+
+            <span class="brand-tagline">
+                <span>–</span> Look good, smell good, feel good.
+            </span>
+
+        </div>
+
+    </a>
+
+    <div class="header-actions">
+
+        <a href="customer/login.html" class="account-link">
+            Login
+        </a>
+
+        <a href="customer/register.html" class="register-link">
+            Create Account
+        </a>
+
+        <a href="cart.html" class="cart-button">
+            🛒 <span id="cartCount">0</span>
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- SEARCH -->
+
+<div class="search-area">
+
+    <input
+        type="search"
+        id="searchInput"
+        placeholder="Search for products..."
+        autocomplete="off"
+    >
+
+    <button id="searchButton" type="button">
+        Search
+    </button>
+
+</div>
+
+
+<!-- NAVIGATION -->
+
+<nav class="main-navigation">
+
+    <a href="index.html" class="active">Shop</a>
+    <a href="#categories">Categories</a>
+    <a href="#flashSales">Flash Sales</a>
+    <a href="#products">About / Products</a>
+
+</nav>
+
+</header><!-- SEASONAL PROMOTION --><section
+    id="seasonalPromotion"
+    class="seasonal-promotion"
+    hidden
+><div class="promotion-content">
+
+    <p class="promotion-label">
+        SPECIAL PROMOTION
+    </p>
+
+    <h1 id="promotionTitle"></h1>
+
+    <p id="promotionDescription"></p>
+
+    <a href="#products" class="promotion-button">
+        Shop Now
+    </a>
+
+</div>
+
+</section><!-- MAIN --><main><!-- HERO -->
+
+<section class="hero-section">
+
+    <div class="hero-content">
+
+        <p class="hero-label">
+            GEOWi'S OUTLOOK
+        </p>
+
+        <h1>
+            Style that speaks.
+            <span>Fragrance that stays.</span>
+        </h1>
+
+        <p>
+            Look good, smell good, feel good.
+        </p>
+
+        <a href="#products" class="shop-button">
+            Shop Now →
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- CATEGORIES -->
+
+<section class="store-section" id="categories">
+
+    <div class="section-heading">
+
+        <div>
+
+            <p class="section-label">
+                OUR COLLECTIONS
+            </p>
+
+            <h2>Shop by Category</h2>
+
+        </div>
+
+    </div>
+
+    <div id="categoryList" class="category-list">
+
+        <button class="category-item" data-category="Jewellery">
+            <span>Jewellery →</span>
+        </button>
+
+        <button class="category-item" data-category="Perfumes">
+            <span>Perfumes →</span>
+        </button>
+
+        <button class="category-item" data-category="Others">
+            <span>Others →</span>
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- FLASH SALES -->
+
+<section class="store-section" id="flashSales">
+
+    <div class="section-heading">
+
+        <div>
+
+            <p class="section-label">
+                LIMITED TIME OFFERS
+            </p>
+
+            <h2>Flash Sales</h2>
+
+            <p>Special offers while they last.</p>
+
+        </div>
+
+        <span id="flashSaleStatus"></span>
+
+    </div>
+
+    <div id="flashSaleProducts" class="product-grid">
+
+        <p class="loading-message">
+            Loading available offers...
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- ALL PRODUCTS -->
+
+<section class="store-section" id="products">
+
+    <div class="section-heading">
+
+        <div>
+
+            <p class="section-label">
+                DISCOVER MORE
+            </p>
+
+            <h2>Our Top Picks</h2>
+
+            <p>Explore our available collections.</p>
+
+        </div>
+
+        <select id="sortProducts">
+
+            <option value="default">Sort by</option>
+            <option value="low">Price: Low to High</option>
+            <option value="high">Price: High to Low</option>
+            <option value="newest">Newest First</option>
+
+        </select>
+
+    </div>
+
+    <div id="productGrid" class="product-grid">
+
+        <p class="loading-message">
+            Loading products...
+        </p>
+
+    </div>
+
+    <p id="noProducts" hidden>
+        No products found.
+    </p>
+
+</section>
+
+</main><!-- FOOTER --><footer class="site-footer"><div class="footer-content">
+
+    <div class="footer-brand">
+        GEOWi'S OUTLOOK
+    </div>
+
+    <p>
+        Look good, smell good, feel good.
+    </p>
+
+    <div class="footer-links">
+
+        <a href="index.html">Shop</a>
+        <a href="customer/login.html">Login</a>
+        <a href="customer/register.html">Create Account</a>
+        <a href="#products">Products</a>
+        <a href="#categories">Categories</a>
+        <a href="cart.html">Shopping Cart</a>
+
+    </div>
+
+    <p class="copyright">
+        © <span id="currentYear"></span>
+        GEOWi'S OUTLOOK. All rights reserved.
+    </p>
+
+</div>
+
+</footer><!-- NOTIFICATIONS --><div id="notification" class="notification" hidden></div><!-- JAVASCRIPT --><script src="app.js"></script></body>
+</html>

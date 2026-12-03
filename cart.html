@@ -1,0 +1,252 @@
+<!DOCTYPE html><html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <title>Shopping Cart | GEOWi'S OUTLOOK</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: #FFFFFF;
+        color: #000000;
+    }
+
+    header {
+        background: #000000;
+        color: white;
+        padding: 18px 5%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    header a {
+        color: white;
+        text-decoration: none;
+    }
+
+    .logo {
+        color: #FF0000;
+        font-weight: bold;
+        font-size: 17px;
+    }
+
+    .container {
+        max-width: 1000px;
+        margin: 45px auto;
+        padding: 20px;
+    }
+
+    h1 {
+        font-size: 28px;
+        margin-bottom: 30px;
+    }
+
+    .cart-layout {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 30px;
+    }
+
+    .cart-item {
+        display: flex;
+        gap: 18px;
+        background: white;
+        padding: 18px;
+        margin-bottom: 15px;
+        border: 1px solid #EEEEEE;
+        border-radius: 6px;
+    }
+
+    .cart-item img {
+        width: 100px;
+        height: 110px;
+        object-fit: cover;
+        background: #F5F5F5;
+    }
+
+    .item-details {
+        flex: 1;
+    }
+
+    .item-details h3 {
+        font-size: 16px;
+        margin-bottom: 10px;
+    }
+
+    .item-price {
+        color: #FF0000;
+        font-weight: bold;
+        margin-bottom: 12px;
+    }
+
+    .quantity-controls {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .quantity-controls button {
+        width: 30px;
+        height: 30px;
+        border: 1px solid #DDDDDD;
+        background: white;
+        cursor: pointer;
+    }
+
+    .quantity-controls button:hover {
+        background: #FF0000;
+        color: white;
+        border-color: #FF0000;
+    }
+
+    .remove {
+        border: none;
+        background: none;
+        color: #FF0000;
+        cursor: pointer;
+        margin-top: 12px;
+        font-size: 12px;
+    }
+
+    .summary {
+        background: white;
+        border: 1px solid #EEEEEE;
+        padding: 22px;
+        height: fit-content;
+    }
+
+    .summary h2 {
+        font-size: 19px;
+        margin-bottom: 20px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+        font-size: 14px;
+        gap: 10px;
+    }
+
+    .summary-total {
+        border-top: 1px solid #EEEEEE;
+        padding-top: 18px;
+        font-weight: bold;
+        font-size: 17px;
+    }
+
+    .checkout-btn {
+        display: block;
+        width: 100%;
+        padding: 15px;
+        background: #000000;
+        color: white;
+        border: none;
+        text-align: center;
+        text-decoration: none;
+        margin-top: 20px;
+        cursor: pointer;
+        transition: .3s;
+    }
+
+    .checkout-btn:hover {
+        background: #FF0000;
+    }
+
+    .continue {
+        display: inline-block;
+        margin-top: 25px;
+        color: #FF0000;
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+    .continue:hover {
+        color: #000000;
+    }
+
+    .empty {
+        background: white;
+        padding: 45px 20px;
+        text-align: center;
+        border: 1px solid #EEEEEE;
+    }
+
+    .empty p {
+        margin-bottom: 20px;
+        color: #777777;
+    }
+
+    @media(max-width: 700px) {
+        .cart-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .container {
+            margin: 20px auto;
+        }
+
+        h1 {
+            font-size: 23px;
+        }
+    }
+</style>
+
+</head><body><header>
+    <a href="index.html" class="logo">GEOWi'S OUTLOOK</a>
+    <a href="index.html">Continue Shopping</a>
+</header><main class="container"><h1>Shopping Cart</h1>
+
+<div class="cart-layout">
+
+    <section>
+        <div id="cartItems"></div>
+
+        <a href="index.html" class="continue">
+            ← Continue Shopping
+        </a>
+    </section>
+
+    <aside class="summary">
+
+        <h2>Order Summary</h2>
+
+        <div class="summary-row">
+            <span>Items</span>
+            <span id="itemCount">0</span>
+        </div>
+
+        <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="subtotal">₦0</span>
+        </div>
+
+        <div class="summary-row">
+            <span>Delivery Fee</span>
+            <span>To be confirmed</span>
+        </div>
+
+        <div class="summary-row summary-total">
+            <span>Total</span>
+            <span id="total">₦0</span>
+        </div>
+
+        <button class="checkout-btn" id="checkoutButton">
+            PROCEED TO CHECKOUT
+        </button>
+
+    </aside>
+
+</div>
+
+</main><script src="cart.js"></script></body>
+</html>
