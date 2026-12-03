@@ -1,9 +1,15 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#000000">
-<title>Login | GEOWi'S OUTLOOK</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../supabase-config.js"></script><style>
+<title>Login | GEOWi'S OUTLOOK</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<style>
 * {
     margin: 0;
     padding: 0;
@@ -97,26 +103,28 @@ input:focus {
 
 .password-wrapper {
     position: relative;
+    width: 100%;
 }
 
 .password-wrapper input {
-    padding-right: 65px;
+    padding-right: 70px;
 }
 
 .toggle-password {
     position: absolute;
-    right: 12px;
+    right: 10px;
     top: 50%;
     transform: translateY(-50%);
     width: auto;
     margin: 0;
-    padding: 5px;
+    padding: 8px;
     background: transparent;
     color: var(--red);
     border: none;
     font-size: 12px;
     font-weight: bold;
     cursor: pointer;
+    z-index: 2;
 }
 
 .forgot {
@@ -223,11 +231,22 @@ footer span {
         padding: 28px 20px;
     }
 }
-</style></head><body><header>
+</style>
+</head>
+
+<body>
+
+<header>
     <div class="logo">
         GEOWi'S <span>OUTLOOK</span>
     </div>
-</header><main class="container"><div class="form-box"><h1>Welcome Back</h1>
+</header>
+
+<main class="container">
+
+<div class="form-box">
+
+<h1>Welcome Back</h1>
 
 <p class="subtitle">
     Log in to your account to view your orders and manage your shopping experience.
@@ -264,6 +283,8 @@ footer span {
                 type="button"
                 class="toggle-password"
                 id="togglePassword"
+                aria-label="Show password"
+                aria-pressed="false"
             >
                 Show
             </button>
@@ -297,10 +318,14 @@ footer span {
 </a>
 
 </div>
-</main><footer>
+</main>
+
+<footer>
     GEOWi'S OUTLOOK<br>
     Look good, smell good, feel good.
-</footer><script>
+</footer>
+
+<script>
 
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
@@ -329,13 +354,25 @@ function getFirstName(fullName, email) {
 
 // SHOW AND HIDE PASSWORD
 
-togglePassword.addEventListener("click", function() {
+togglePassword.addEventListener("click", function(event) {
+
+    event.preventDefault();
 
     const isHidden = passwordInput.type === "password";
 
     passwordInput.type = isHidden ? "text" : "password";
 
     togglePassword.textContent = isHidden ? "Hide" : "Show";
+
+    togglePassword.setAttribute(
+        "aria-label",
+        isHidden ? "Hide password" : "Show password"
+    );
+
+    togglePassword.setAttribute(
+        "aria-pressed",
+        isHidden ? "true" : "false"
+    );
 
 });
 
@@ -428,7 +465,7 @@ loginForm.addEventListener("submit", async function(event) {
             );
 
             setTimeout(() => {
-                window.location.replace("dashboard.html");
+                window.location.replace("customer/dashboard.html");
             }, 1200);
 
         }
@@ -501,5 +538,7 @@ document.getElementById("forgotPassword")
 
 });
 
-</script></body>
+</script>
+
+</body>
 </html>
