@@ -1,9 +1,14 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#000000"><title>GEOWi'S OUTLOOK | Online Store</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><style>
+<meta name="theme-color" content="#000000">
+<title>GEOWi'S OUTLOOK | Online Store</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 
+<style>
 * {
     margin: 0;
     padding: 0;
@@ -48,7 +53,6 @@ button {
     display: none !important;
 }
 
-
 /* ANNOUNCEMENT */
 
 .announcement-bar {
@@ -60,7 +64,6 @@ button {
     letter-spacing: 1px;
     font-weight: 600;
 }
-
 
 /* HEADER */
 
@@ -172,7 +175,6 @@ button {
     font-size: 11px;
 }
 
-
 /* SEARCH */
 
 .search-area {
@@ -206,7 +208,6 @@ button {
     font-size: 12px;
 }
 
-
 /* NAVIGATION */
 
 .main-navigation {
@@ -232,7 +233,6 @@ button {
     border-bottom: 2px solid var(--red);
 }
 
-
 /* HERO */
 
 .hero-section {
@@ -246,38 +246,28 @@ button {
     background: var(--black);
 }
 
-/* CLEAR BACKGROUND IMAGE */
-
 .hero-section::before {
     content: "";
     position: absolute;
     inset: 0;
-
     background-image: url("IMG-20250618-WA0066.jpg");
     background-size: cover;
     background-position: center 35%;
     background-repeat: no-repeat;
-
     z-index: 0;
 }
-
-/* DARK OVERLAY */
 
 .hero-section::after {
     content: "";
     position: absolute;
     inset: 0;
-
     background: linear-gradient(
         90deg,
         rgba(0,0,0,0.70),
         rgba(0,0,0,0.25)
     );
-
     z-index: 1;
 }
-
-/* HERO TEXT */
 
 .hero-content {
     max-width: 620px;
@@ -329,7 +319,6 @@ button {
     color: var(--black);
 }
 
-
 /* SEASONAL PROMOTION */
 
 .seasonal-promotion {
@@ -338,11 +327,9 @@ button {
     display: flex;
     align-items: center;
     color: var(--white);
-
     background:
         linear-gradient(rgba(0,0,0,.75),rgba(0,0,0,.75)),
         url("https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=1600&q=85");
-
     background-size: cover;
     background-position: center;
 }
@@ -373,7 +360,6 @@ button {
     font-size: 12px;
     border-radius: 25px;
 }
-
 
 /* GENERAL SECTIONS */
 
@@ -419,7 +405,6 @@ button {
 .view-all:hover {
     color: var(--red);
 }
-
 
 /* CATEGORIES */
 
@@ -508,7 +493,6 @@ button {
     outline: 2px solid var(--red);
 }
 
-
 /* PRODUCT GRID */
 
 .product-grid {
@@ -533,7 +517,6 @@ button {
     color: var(--muted);
 }
 
-
 /* PRODUCT SORT */
 
 #sortProducts {
@@ -549,7 +532,6 @@ button {
     border-color: var(--red);
 }
 
-
 /* FLASH SALES */
 
 #flashSales {
@@ -558,7 +540,6 @@ button {
     padding-left: max(25px, calc((100% - 1250px)/2));
     padding-right: max(25px, calc((100% - 1250px)/2));
 }
-
 
 /* FOOTER */
 
@@ -607,7 +588,6 @@ button {
     font-size: 11px !important;
 }
 
-
 /* NOTIFICATIONS */
 
 .notification {
@@ -623,11 +603,9 @@ button {
     border-left: 3px solid var(--red);
 }
 
-
 /* TABLET */
 
 @media (max-width: 900px) {
-
     .product-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -639,14 +617,11 @@ button {
     .category-item {
         min-height: 145px;
     }
-
 }
-
 
 /* MOBILE */
 
 @media (max-width: 600px) {
-
     .announcement-bar {
         font-size: 9px;
         padding: 10px 5px;
@@ -790,12 +765,20 @@ button {
     .footer-brand {
         font-size: 21px;
     }
-
 }
+</style>
+</head>
 
-</style></head><body><!-- ANNOUNCEMENT --><div class="announcement-bar">
+<body>
+
+<!-- ANNOUNCEMENT -->
+<div class="announcement-bar">
     December Specials: Shop More, Save More!
-</div><!-- HEADER --><header class="site-header"><div class="header-top">
+</div>
+
+<!-- HEADER -->
+<header class="site-header">
+<div class="header-top">
 
     <a href="index.html" class="brand">
 
@@ -823,11 +806,11 @@ button {
 
     <div class="header-actions">
 
-        <a href="customer/login.html" class="account-link">
+        <a href="login.html" class="account-link">
             Login
         </a>
 
-        <a href="customer/register.html" class="register-link">
+        <a href="register.html" class="register-link">
             Create Account
         </a>
 
@@ -838,7 +821,6 @@ button {
     </div>
 
 </div>
-
 
 <!-- SEARCH -->
 
@@ -857,7 +839,6 @@ button {
 
 </div>
 
-
 <!-- NAVIGATION -->
 
 <nav class="main-navigation">
@@ -869,11 +850,15 @@ button {
 
 </nav>
 
-</header><!-- SEASONAL PROMOTION --><section
+</header>
+
+<!-- SEASONAL PROMOTION -->
+<section
     id="seasonalPromotion"
     class="seasonal-promotion"
     hidden
-><div class="promotion-content">
+>
+<div class="promotion-content">
 
     <p class="promotion-label">
         SPECIAL PROMOTION
@@ -888,8 +873,12 @@ button {
     </a>
 
 </div>
+</section>
 
-</section><!-- MAIN --><main><!-- HERO -->
+<!-- MAIN -->
+<main>
+
+<!-- HERO -->
 
 <section class="hero-section">
 
@@ -915,7 +904,6 @@ button {
     </div>
 
 </section>
-
 
 <!-- CATEGORIES -->
 
@@ -953,7 +941,6 @@ button {
 
 </section>
 
-
 <!-- FLASH SALES -->
 
 <section class="store-section" id="flashSales">
@@ -985,7 +972,6 @@ button {
     </div>
 
 </section>
-
 
 <!-- ALL PRODUCTS -->
 
@@ -1030,7 +1016,11 @@ button {
 
 </section>
 
-</main><!-- FOOTER --><footer class="site-footer"><div class="footer-content">
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+<div class="footer-content">
 
     <div class="footer-brand">
         GEOWi'S OUTLOOK
@@ -1043,8 +1033,8 @@ button {
     <div class="footer-links">
 
         <a href="index.html">Shop</a>
-        <a href="customer/login.html">Login</a>
-        <a href="customer/register.html">Create Account</a>
+        <a href="login.html">Login</a>
+        <a href="register.html">Create Account</a>
         <a href="#products">Products</a>
         <a href="#categories">Categories</a>
         <a href="cart.html">Shopping Cart</a>
@@ -1057,6 +1047,13 @@ button {
     </p>
 
 </div>
+</footer>
 
-</footer><!-- NOTIFICATIONS --><div id="notification" class="notification" hidden></div><!-- JAVASCRIPT --><script src="app.js"></script></body>
+<!-- NOTIFICATIONS -->
+<div id="notification" class="notification" hidden></div>
+
+<!-- JAVASCRIPT -->
+<script src="app.js"></script>
+
+</body>
 </html>
