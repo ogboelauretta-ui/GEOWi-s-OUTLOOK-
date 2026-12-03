@@ -107,7 +107,7 @@ input:focus {
 }
 
 .password-wrapper input {
-    padding-right: 70px;
+    padding-right: 75px;
 }
 
 .toggle-password {
@@ -246,76 +246,76 @@ footer span {
 
 <div class="form-box">
 
-<h1>Welcome Back</h1>
+    <h1>Welcome Back</h1>
 
-<p class="subtitle">
-    Log in to your account to view your orders and manage your shopping experience.
-</p>
+    <p class="subtitle">
+        Log in to your account to view your orders and manage your shopping experience.
+    </p>
 
-<form id="loginForm">
+    <form id="loginForm">
 
-    <div class="form-group">
-        <label for="email">Email Address</label>
-
-        <input
-            type="email"
-            id="email"
-            placeholder="Enter your email address"
-            autocomplete="email"
-            required
-        >
-    </div>
-
-    <div class="form-group">
-        <label for="password">Password</label>
-
-        <div class="password-wrapper">
+        <div class="form-group">
+            <label for="email">Email Address</label>
 
             <input
-                type="password"
-                id="password"
-                placeholder="Enter your password"
-                autocomplete="current-password"
+                type="email"
+                id="email"
+                placeholder="Enter your email address"
+                autocomplete="email"
                 required
             >
-
-            <button
-                type="button"
-                class="toggle-password"
-                id="togglePassword"
-                aria-label="Show password"
-                aria-pressed="false"
-            >
-                Show
-            </button>
-
         </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+
+            <div class="password-wrapper">
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="toggle-password"
+                    id="togglePassword"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                >
+                    Show
+                </button>
+
+            </div>
+        </div>
+
+        <a href="#" class="forgot" id="forgotPassword">
+            Forgot Password?
+        </a>
+
+        <button
+            type="submit"
+            class="login-button"
+            id="loginBtn"
+        >
+            LOG IN
+        </button>
+
+        <div id="message" class="message"></div>
+
+    </form>
+
+    <div class="register-link">
+        Don't have an account?
+        <a href="register.html">Create Account</a>
     </div>
 
-    <a href="#" class="forgot" id="forgotPassword">
-        Forgot Password?
+    <a href="index.html" class="back-link">
+        Back to Store
     </a>
-
-    <button
-        type="submit"
-        class="login-button"
-        id="loginBtn"
-    >
-        LOG IN
-    </button>
-
-    <div id="message" class="message"></div>
-
-</form>
-
-<div class="register-link">
-    Don't have an account?
-    <a href="register.html">Create Account</a>
-</div>
-
-<a href="../index.html" class="back-link">
-    Back to Store
-</a>
 
 </div>
 </main>
@@ -326,6 +326,8 @@ footer span {
 </footer>
 
 <script>
+
+// SUPABASE CONNECTION
 
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
@@ -338,12 +340,19 @@ const message = document.getElementById("message");
 const passwordInput = document.getElementById("password");
 const togglePassword = document.getElementById("togglePassword");
 
+
+// MESSAGE FUNCTION
+
 function showMessage(text, type) {
     message.textContent = text;
     message.className = "message " + type;
 }
 
+
+// GET FIRST NAME
+
 function getFirstName(fullName, email) {
+
     if (fullName && fullName.trim()) {
         return fullName.trim().split(/\s+/)[0];
     }
@@ -384,6 +393,7 @@ loginForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const email = document.getElementById("email").value.trim();
+
     const password = passwordInput.value;
 
     loginBtn.disabled = true;
@@ -392,6 +402,8 @@ loginForm.addEventListener("submit", async function(event) {
     message.className = "message";
 
     try {
+
+        // AUTHENTICATE USER
 
         const { data, error } =
             await supabaseClient.auth.signInWithPassword({
@@ -407,7 +419,8 @@ loginForm.addEventListener("submit", async function(event) {
 
         const userId = data.user.id;
 
-        // CHECK WHETHER THIS USER IS AN ACTIVE ADMIN
+
+        // CHECK ADMIN STATUS
 
         const { data: admin, error: adminError } =
             await supabaseClient
@@ -418,13 +431,16 @@ loginForm.addEventListener("submit", async function(event) {
                 .maybeSingle();
 
         if (adminError) {
+
             throw new Error(
                 "Login succeeded, but administrator access could not be verified. Check your admins table permissions. " +
                 adminError.message
             );
+
         }
 
-        // GET REGISTERED CUSTOMER NAME
+
+        // GET CUSTOMER PROFILE
 
         const { data: profile, error: profileError } =
             await supabaseClient
@@ -437,15 +453,21 @@ loginForm.addEventListener("submit", async function(event) {
             console.error("Profile lookup:", profileError.message);
         }
 
+
         const firstName = getFirstName(
             profile?.full_name,
             data.user.email
         );
 
+
+        // ADMIN REDIRECTION
+
         if (admin) {
 
             if (!["super_admin", "admin"].includes(admin.role)) {
+
                 throw new Error("Your administrator role is invalid.");
+
             }
 
             showMessage(
@@ -454,10 +476,17 @@ loginForm.addEventListener("submit", async function(event) {
             );
 
             setTimeout(() => {
-                window.location.replace("../admin/dashboard.html");
+
+                window.location.replace(
+                    "admin/dashboard.html"
+                );
+
             }, 1200);
 
+
         } else {
+
+            // CUSTOMER REDIRECTION
 
             showMessage(
                 `Welcome back, ${firstName}! Redirecting to your account...`,
@@ -465,10 +494,15 @@ loginForm.addEventListener("submit", async function(event) {
             );
 
             setTimeout(() => {
-                window.location.replace("customer/dashboard.html");
+
+                window.location.replace(
+                    "customer/dashboard.html"
+                );
+
             }, 1200);
 
         }
+
 
     } catch (error) {
 
