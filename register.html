@@ -1,8 +1,15 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#000000"><title>Create Account | GEOWi'S OUTLOOK</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../supabase-config.js"></script><style>
+<meta name="theme-color" content="#000000">
+<title>Create Account | GEOWi'S OUTLOOK</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<style>
 * {
     margin: 0;
     padding: 0;
@@ -82,26 +89,28 @@ input:focus {
 
 .password-wrapper {
     position: relative;
+    width: 100%;
 }
 
 .password-wrapper input {
-    padding-right: 65px;
+    padding-right: 75px;
 }
 
 .toggle-password {
     position: absolute;
-    right: 12px;
+    right: 10px;
     top: 50%;
     transform: translateY(-50%);
     width: auto;
     margin: 0;
-    padding: 5px;
+    padding: 8px;
     background: transparent;
     color: #FF0000;
     border: none;
     font-size: 12px;
     font-weight: bold;
     cursor: pointer;
+    z-index: 2;
 }
 
 button.submit-button {
@@ -187,9 +196,18 @@ footer {
         padding: 28px 20px;
     }
 }
-</style></head><body><header>
+</style>
+</head>
+
+<body>
+
+<header>
     <div class="logo">GEOWi'S OUTLOOK</div>
-</header><main class="container"><div class="form-box">
+</header>
+
+<main class="container">
+
+<div class="form-box">
 
     <h1>Create Account</h1>
 
@@ -201,6 +219,7 @@ footer {
 
         <div class="form-group">
             <label for="fullName">Full Name</label>
+
             <input
                 type="text"
                 id="fullName"
@@ -213,6 +232,7 @@ footer {
 
         <div class="form-group">
             <label for="email">Email Address</label>
+
             <input
                 type="email"
                 id="email"
@@ -224,6 +244,7 @@ footer {
 
         <div class="form-group">
             <label for="phone">Phone Number</label>
+
             <input
                 type="tel"
                 id="phone"
@@ -237,6 +258,7 @@ footer {
             <label for="password">Password</label>
 
             <div class="password-wrapper">
+
                 <input
                     type="password"
                     id="password"
@@ -250,7 +272,10 @@ footer {
                     type="button"
                     class="toggle-password"
                     data-target="password"
+                    aria-label="Show password"
+                    aria-pressed="false"
                 >Show</button>
+
             </div>
         </div>
 
@@ -258,6 +283,7 @@ footer {
             <label for="confirmPassword">Confirm Password</label>
 
             <div class="password-wrapper">
+
                 <input
                     type="password"
                     id="confirmPassword"
@@ -271,7 +297,10 @@ footer {
                     type="button"
                     class="toggle-password"
                     data-target="confirmPassword"
+                    aria-label="Show confirm password"
+                    aria-pressed="false"
                 >Show</button>
+
             </div>
         </div>
 
@@ -298,10 +327,14 @@ footer {
 
 </div>
 
-</main><footer>
+</main>
+
+<footer>
     GEOWi'S OUTLOOK<br>
     Look good, smell good, feel good.
-</footer><script>
+</footer>
+
+<script>
 
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
@@ -312,18 +345,25 @@ const registerForm = document.getElementById("registerForm");
 const registerBtn = document.getElementById("registerBtn");
 const message = document.getElementById("message");
 
-
 function showMessage(text, type) {
     message.textContent = text;
     message.className = "message " + type;
 }
 
 
+// SHOW AND HIDE PASSWORDS
+
 document.querySelectorAll(".toggle-password").forEach(button => {
 
-    button.addEventListener("click", function() {
+    button.addEventListener("click", function(event) {
 
-        const input = document.getElementById(this.dataset.target);
+        event.preventDefault();
+
+        const input = document.getElementById(
+            this.dataset.target
+        );
+
+        if (!input) return;
 
         const isHidden = input.type === "password";
 
@@ -331,39 +371,73 @@ document.querySelectorAll(".toggle-password").forEach(button => {
 
         this.textContent = isHidden ? "Hide" : "Show";
 
+        this.setAttribute(
+            "aria-label",
+            isHidden ? "Hide password" : "Show password"
+        );
+
+        this.setAttribute(
+            "aria-pressed",
+            isHidden ? "true" : "false"
+        );
+
     });
 
 });
 
+
+// REGISTRATION
 
 registerForm.addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
     const fullName = document.getElementById("fullName").value.trim();
+
     const email = document.getElementById("email").value.trim().toLowerCase();
+
     const phone = document.getElementById("phone").value.trim();
+
     const password = document.getElementById("password").value;
+
     const confirmPassword = document.getElementById("confirmPassword").value;
 
 
     if (fullName.length < 2) {
-        showMessage("Please enter your full name.", "error");
+
+        showMessage(
+            "Please enter your full name.",
+            "error"
+        );
+
         return;
     }
+
 
     if (password.length < 8) {
-        showMessage("Password must contain at least 8 characters.", "error");
+
+        showMessage(
+            "Password must contain at least 8 characters.",
+            "error"
+        );
+
         return;
     }
 
+
     if (password !== confirmPassword) {
-        showMessage("Your passwords do not match.", "error");
+
+        showMessage(
+            "Your passwords do not match.",
+            "error"
+        );
+
         return;
     }
 
 
     registerBtn.disabled = true;
+
     registerBtn.textContent = "CREATING ACCOUNT...";
 
 
@@ -401,7 +475,9 @@ registerForm.addEventListener("submit", async function(event) {
             );
 
             setTimeout(() => {
-                window.location.href = "dashboard.html";
+
+                window.location.href = "customer/dashboard.html";
+
             }, 1200);
 
         } else {
@@ -425,11 +501,14 @@ registerForm.addEventListener("submit", async function(event) {
         );
 
         registerBtn.disabled = false;
+
         registerBtn.textContent = "CREATE ACCOUNT";
 
     }
 
 });
 
-</script></body>
+</script>
+
+</body>
 </html>
