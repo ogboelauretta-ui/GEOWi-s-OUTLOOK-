@@ -1,367 +1,346 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#000000">
-    <title>Product | GEOWi'S OUTLOOK</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
 
-<style>
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-    }
+    <title>Product | GEOWi'S OUTLOOK</title>
 
-    body {
-        font-family: Arial, sans-serif;
-        background: #FFFFFF;
-        color: #000000;
-    }
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
 
-    header {
-        background: #000000;
-        color: #FFFFFF;
-        padding: 16px 5%;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    header a {
-        color: #FFFFFF;
-        text-decoration: none;
-    }
+        body {
+            font-family: Arial, sans-serif;
+            background: #FFFFFF;
+            color: #000000;
+        }
 
-    .logo {
-        color: #FF0000;
-        font-weight: bold;
-        font-size: 17px;
-    }
+        header {
+            background: #000000;
+            color: #FFFFFF;
+            padding: 16px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
 
-    .back {
-        font-size: 14px;
-    }
+        header a {
+            color: #FFFFFF;
+            text-decoration: none;
+        }
 
-    .product-container {
-        max-width: 1100px;
-        margin: 45px auto;
-        padding: 20px;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 45px;
-    }
+        .logo {
+            color: #FF0000;
+            font-weight: bold;
+            font-size: 17px;
+        }
 
-    .product-image {
-        background: #FFFFFF;
-        border: 1px solid #EEEEEE;
-        border-radius: 8px;
-        overflow: hidden;
-        min-height: 350px;
-    }
+        .back {
+            font-size: 14px;
+        }
 
-    .product-image img {
-        width: 100%;
-        height: 100%;
-        min-height: 350px;
-        object-fit: cover;
-    }
-
-    .product-details {
-        padding: 20px 0;
-    }
-
-    .category {
-        color: #FF0000;
-        text-transform: uppercase;
-        font-size: 12px;
-        letter-spacing: 2px;
-        margin-bottom: 15px;
-    }
-
-    h1 {
-        font-size: 30px;
-        margin-bottom: 15px;
-    }
-
-    .price {
-        color: #FF0000;
-        font-size: 25px;
-        font-weight: bold;
-        margin-bottom: 20px;
-    }
-
-    .description {
-        line-height: 1.8;
-        color: #777777;
-        margin-bottom: 25px;
-    }
-
-    .stock {
-        margin-bottom: 20px;
-        font-size: 14px;
-    }
-
-    .quantity {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        margin-bottom: 25px;
-    }
-
-    .quantity button {
-        width: 35px;
-        height: 35px;
-        border: 1px solid #DDDDDD;
-        background: #FFFFFF;
-        color: #000000;
-        font-size: 18px;
-        cursor: pointer;
-    }
-
-    .quantity button:hover {
-        background: #FF0000;
-        color: #FFFFFF;
-        border-color: #FF0000;
-    }
-
-    .quantity span {
-        font-size: 16px;
-    }
-
-    .add-button {
-        width: 100%;
-        padding: 16px;
-        background: #000000;
-        color: #FFFFFF;
-        border: none;
-        cursor: pointer;
-        font-size: 14px;
-        letter-spacing: 1px;
-    }
-
-    .add-button:hover {
-        background: #FF0000;
-    }
-
-    .add-button:disabled {
-        background: #AAAAAA;
-        cursor: not-allowed;
-    }
-
-    .message {
-        margin-top: 15px;
-        color: #FF0000;
-        font-size: 14px;
-    }
-
-    @media(max-width: 700px) {
         .product-container {
-            grid-template-columns: 1fr;
-            gap: 15px;
-            margin: 15px auto;
+            max-width: 1100px;
+            margin: 45px auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 45px;
         }
 
-        .product-image,
+        .product-image {
+            background: #FFFFFF;
+            border: 1px solid #EEEEEE;
+            border-radius: 8px;
+            overflow: hidden;
+            min-height: 350px;
+            cursor: zoom-in;
+        }
+
         .product-image img {
-            min-height: 280px;
-            max-height: 380px;
-        }
-
-        h1 {
-            font-size: 24px;
+            width: 100%;
+            height: 100%;
+            min-height: 350px;
+            object-fit: cover;
+            display: block;
         }
 
         .product-details {
-            padding: 10px 0;
+            padding: 20px 0;
         }
-    }
-</style>
 
-</head><body><header>
+        .category {
+            color: #FF0000;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 30px;
+            margin-bottom: 15px;
+        }
+
+        .price {
+            color: #FF0000;
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .description {
+            line-height: 1.8;
+            color: #777777;
+            margin-bottom: 25px;
+        }
+
+        .stock {
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .quantity {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .quantity button {
+            width: 35px;
+            height: 35px;
+            border: 1px solid #DDDDDD;
+            background: #FFFFFF;
+            color: #000000;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .quantity button:hover {
+            background: #FF0000;
+            color: #FFFFFF;
+            border-color: #FF0000;
+        }
+
+        .quantity span {
+            font-size: 16px;
+        }
+
+        .add-button {
+            width: 100%;
+            padding: 16px;
+            background: #000000;
+            color: #FFFFFF;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        .add-button:hover {
+            background: #FF0000;
+        }
+
+        .add-button:disabled {
+            background: #AAAAAA;
+            cursor: not-allowed;
+        }
+
+        .message {
+            margin-top: 15px;
+            color: #FF0000;
+            font-size: 14px;
+        }
+
+        /* IMAGE PREVIEW */
+
+        .image-preview {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(0, 0, 0, 0.96);
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .image-preview.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .preview-content {
+            width: 100%;
+            max-width: 850px;
+            max-height: 95vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .preview-description {
+            width: 100%;
+            color: #FFFFFF;
+            text-align: center;
+            font-size: 16px;
+            line-height: 1.7;
+            padding: 15px 45px;
+            margin-bottom: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+            display: block;
+        }
+
+        .preview-close {
+            position: fixed;
+            top: 15px;
+            right: 20px;
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 50%;
+            background: #FF0000;
+            color: #FFFFFF;
+            font-size: 27px;
+            cursor: pointer;
+            z-index: 10000;
+        }
+
+        .preview-close:hover {
+            background: #FFFFFF;
+            color: #000000;
+        }
+
+        @media(max-width: 700px) {
+            .product-container {
+                grid-template-columns: 1fr;
+                gap: 15px;
+                margin: 15px auto;
+            }
+
+            .product-image,
+            .product-image img {
+                min-height: 280px;
+                max-height: 380px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .product-details {
+                padding: 10px 0;
+            }
+
+            .image-preview {
+                padding: 15px;
+            }
+
+            .preview-description {
+                font-size: 14px;
+                padding: 45px 5px 15px;
+            }
+
+            .preview-image {
+                max-height: 65vh;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
     <a href="index.html" class="logo">GEOWi'S OUTLOOK</a>
     <a href="index.html" class="back">Back to Shop</a>
-</header><main class="product-container"><div class="product-image">
-    <img id="productImage"
-         src="https://placehold.co/600x600/FFFFFF/777777?text=Loading"
-         alt="Product">
-</div>
+</header>
 
-<div class="product-details">
+<main class="product-container">
 
-    <p class="category" id="productCategory"></p>
-
-    <h1 id="productName">Loading product...</h1>
-
-    <p class="price" id="productPrice"></p>
-
-    <p class="description" id="productDescription"></p>
-
-    <p class="stock" id="productStock"></p>
-
-    <div class="quantity">
-        <button id="decrease">-</button>
-        <span id="quantity">1</span>
-        <button id="increase">+</button>
+    <div class="product-image" id="productImageContainer">
+        <img
+            id="productImage"
+            src="https://placehold.co/600x600/FFFFFF/777777?text=Loading"
+            alt="Product"
+            title="Tap to expand image"
+        >
     </div>
 
-    <button class="add-button" id="addToCart">
-        ADD TO CART
-    </button>
+    <div class="product-details">
 
-    <p class="message" id="message"></p>
+        <p class="category" id="productCategory"></p>
 
+        <h1 id="productName">Loading product...</h1>
+
+        <p class="price" id="productPrice"></p>
+
+        <p class="description" id="productDescription"></p>
+
+        <p class="stock" id="productStock"></p>
+
+        <div class="quantity">
+            <button id="decrease">-</button>
+            <span id="quantity">1</span>
+            <button id="increase">+</button>
+        </div>
+
+        <button class="add-button" id="addToCart">
+            ADD TO CART
+        </button>
+
+        <p class="message" id="message"></p>
+
+    </div>
+
+</main>
+
+<!-- EXPANDED IMAGE PREVIEW -->
+
+<div
+    class="image-preview"
+    id="imagePreview"
+    aria-hidden="true"
+>
+    <button
+        class="preview-close"
+        id="closePreview"
+        aria-label="Close image preview"
+    >&times;</button>
+
+    <div class="preview-content">
+
+        <p
+            class="preview-description"
+            id="previewDescription"
+        ></p>
+
+        <img
+            class="preview-image"
+            id="previewImage"
+            src=""
+            alt="Expanded product image"
+        >
+
+    </div>
 </div>
 
-</main><script>
-const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
-);
+<script src="product.js"></script>
 
-let product = null;
-let quantity = 1;
-
-const params = new URLSearchParams(window.location.search);
-const productId = params.get("id");
-
-function formatPrice(price) {
-    return "₦" + Number(price).toLocaleString("en-NG");
-}
-
-function escapeHTML(value) {
-    return String(value || "").replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-    })[character]);
-}
-
-function getImage(item) {
-    if (item.image_url) return item.image_url;
-
-    if (Array.isArray(item.images) && item.images.length) {
-        return typeof item.images[0] === "string"
-            ? item.images[0]
-            : item.images[0].url;
-    }
-
-    if (typeof item.images === "string") {
-        try {
-            const images = JSON.parse(item.images);
-            if (images.length) {
-                return typeof images[0] === "string"
-                    ? images[0]
-                    : images[0].url;
-            }
-        } catch (error) {}
-    }
-
-    return "https://placehold.co/600x600/FFFFFF/777777?text=GEOWi%27S+OUTLOOK";
-}
-
-async function loadProduct() {
-    if (!productId) {
-        document.getElementById("productName").textContent =
-            "Product not found";
-        return;
-    }
-
-    const { data, error } = await db
-        .from("products")
-        .select("*")
-        .eq("id", productId)
-        .eq("is_active", true)
-        .single();
-
-    if (error || !data) {
-        document.getElementById("productName").textContent =
-            "Product not found";
-        return;
-    }
-
-    product = data;
-
-    document.title = product.name + " | GEOWi'S OUTLOOK";
-
-    document.getElementById("productName").textContent = product.name;
-    document.getElementById("productPrice").textContent =
-        formatPrice(product.price);
-
-    document.getElementById("productDescription").textContent =
-        product.description || "";
-
-    document.getElementById("productCategory").textContent =
-        product.category || "";
-
-    document.getElementById("productImage").src = getImage(product);
-
-    const stock = Number(product.stock_quantity || 0);
-
-    document.getElementById("productStock").textContent =
-        stock > 0 ? "In Stock" : "Out of Stock";
-
-    document.getElementById("addToCart").disabled = stock <= 0;
-
-    if (stock <= 0) {
-        document.getElementById("addToCart").textContent = "OUT OF STOCK";
-    }
-}
-
-document.getElementById("increase").onclick = () => {
-    if (!product) return;
-
-    if (quantity < Number(product.stock_quantity)) {
-        quantity++;
-        document.getElementById("quantity").textContent = quantity;
-    }
-};
-
-document.getElementById("decrease").onclick = () => {
-    if (quantity > 1) {
-        quantity--;
-        document.getElementById("quantity").textContent = quantity;
-    }
-};
-
-document.getElementById("addToCart").onclick = () => {
-    if (!product) return;
-
-    let cart = JSON.parse(
-        localStorage.getItem("geowis_cart") || "[]"
-    );
-
-    const existing = cart.find(
-        item => String(item.id) === String(product.id)
-    );
-
-    if (existing) {
-        if (existing.quantity + quantity >
-            Number(product.stock_quantity)) {
-            document.getElementById("message").textContent =
-                "Not enough stock available.";
-            return;
-        }
-
-        existing.quantity += quantity;
-    } else {
-        cart.push({
-            id: product.id,
-            name: product.name,
-            price: Number(product.price),
-            image: getImage(product),
-            quantity: quantity
-        });
-    }
-
-    localStorage.setItem("geowis_cart", JSON.stringify(cart));
-
-    document.getElementById("message").textContent =
-        "Product added to your cart.";
-};
-
-loadProduct();
-</script></body>
+</body>
 </html>
