@@ -72,7 +72,6 @@ if (element) {
 // ==========================================
 
 function showToast(message) {
-
 let toast = document.getElementById("geowisToast");
 
 if (!toast) {
@@ -165,6 +164,8 @@ const category = allCategories.find(
 return category ? category.name : "Others";
 
 }
+
+// FIXED ESCAPE HTML FUNCTION
 
 function escapeHTML(value) {
 return String(value ?? "").replace(/[&<>"']/g, character => ({
