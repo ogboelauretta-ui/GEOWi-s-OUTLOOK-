@@ -1,15 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#000000">
-<title>Login | GEOWi'S OUTLOOK</title>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
-
-<style>
+<title>Login | GEOWi'S OUTLOOK</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><style>
 * {
     margin: 0;
     padding: 0;
@@ -231,101 +225,86 @@ footer span {
         padding: 28px 20px;
     }
 }
-</style>
-</head>
-
-<body>
-
-<header>
+</style></head><body><header>
     <div class="logo">
         GEOWi'S <span>OUTLOOK</span>
     </div>
-</header>
+</header><main class="container"><div class="form-box"><h1>Welcome Back</h1>
 
-<main class="container">
+<p class="subtitle">
+    Log in to your account to view your orders and manage your shopping experience.
+</p>
 
-<div class="form-box">
+<form id="loginForm">
 
-    <h1>Welcome Back</h1>
+    <div class="form-group">
+        <label for="email">Email Address</label>
 
-    <p class="subtitle">
-        Log in to your account to view your orders and manage your shopping experience.
-    </p>
-
-    <form id="loginForm">
-
-        <div class="form-group">
-            <label for="email">Email Address</label>
-
-            <input
-                type="email"
-                id="email"
-                placeholder="Enter your email address"
-                autocomplete="email"
-                required
-            >
-        </div>
-
-        <div class="form-group">
-            <label for="password">Password</label>
-
-            <div class="password-wrapper">
-
-                <input
-                    type="password"
-                    id="password"
-                    placeholder="Enter your password"
-                    autocomplete="current-password"
-                    required
-                >
-
-                <button
-                    type="button"
-                    class="toggle-password"
-                    id="togglePassword"
-                    aria-label="Show password"
-                    aria-pressed="false"
-                >
-                    Show
-                </button>
-
-            </div>
-        </div>
-
-        <a href="#" class="forgot" id="forgotPassword">
-            Forgot Password?
-        </a>
-
-        <button
-            type="submit"
-            class="login-button"
-            id="loginBtn"
+        <input
+            type="email"
+            id="email"
+            placeholder="Enter your email address"
+            autocomplete="email"
+            required
         >
-            LOG IN
-        </button>
-
-        <div id="message" class="message"></div>
-
-    </form>
-
-    <div class="register-link">
-        Don't have an account?
-        <a href="register.html">Create Account</a>
     </div>
 
-    <a href="index.html" class="back-link">
-        Back to Store
+    <div class="form-group">
+        <label for="password">Password</label>
+
+        <div class="password-wrapper">
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button
+                type="button"
+                class="toggle-password"
+                id="togglePassword"
+                aria-label="Show password"
+                aria-pressed="false"
+            >
+                Show
+            </button>
+
+        </div>
+    </div>
+
+    <a href="#" class="forgot" id="forgotPassword">
+        Forgot Password?
     </a>
 
-</div>
-</main>
+    <button
+        type="submit"
+        class="login-button"
+        id="loginBtn"
+    >
+        LOG IN
+    </button>
 
-<footer>
+    <div id="message" class="message"></div>
+
+</form>
+
+<div class="register-link">
+    Don't have an account?
+    <a href="register.html">Create Account</a>
+</div>
+
+<a href="index.html" class="back-link">
+    Back to Store
+</a>
+
+</div>
+</main><footer>
     GEOWi'S OUTLOOK<br>
     Look good, smell good, feel good.
-</footer>
-
-<script>
+</footer><script>
 
 // SUPABASE CONNECTION
 
@@ -403,8 +382,6 @@ loginForm.addEventListener("submit", async function(event) {
 
     try {
 
-        // AUTHENTICATE USER
-
         const { data, error } =
             await supabaseClient.auth.signInWithPassword({
                 email,
@@ -418,7 +395,6 @@ loginForm.addEventListener("submit", async function(event) {
         }
 
         const userId = data.user.id;
-
 
         // CHECK ADMIN STATUS
 
@@ -439,7 +415,6 @@ loginForm.addEventListener("submit", async function(event) {
 
         }
 
-
         // GET CUSTOMER PROFILE
 
         const { data: profile, error: profileError } =
@@ -453,12 +428,10 @@ loginForm.addEventListener("submit", async function(event) {
             console.error("Profile lookup:", profileError.message);
         }
 
-
         const firstName = getFirstName(
             profile?.full_name,
             data.user.email
         );
-
 
         // ADMIN REDIRECTION
 
@@ -483,7 +456,6 @@ loginForm.addEventListener("submit", async function(event) {
 
             }, 1200);
 
-
         } else {
 
             // CUSTOMER REDIRECTION
@@ -502,7 +474,6 @@ loginForm.addEventListener("submit", async function(event) {
             }, 1200);
 
         }
-
 
     } catch (error) {
 
@@ -546,11 +517,8 @@ document.getElementById("forgotPassword")
         const { error } =
             await supabaseClient.auth.resetPasswordForEmail(email, {
 
-                redirectTo: window.location.origin +
-                    window.location.pathname.replace(
-                        "login.html",
-                        "reset-password.html"
-                    )
+                redirectTo:
+                    "https://ogboelauretta-ui.github.io/GEOWi-s-OUTLOOK-/reset-password.html"
 
             });
 
@@ -563,6 +531,8 @@ document.getElementById("forgotPassword")
 
     } catch (error) {
 
+        console.error(error);
+
         showMessage(
             error.message || "Unable to send reset email.",
             "error"
@@ -572,7 +542,5 @@ document.getElementById("forgotPassword")
 
 });
 
-</script>
-
-</body>
+</script></body>
 </html>
