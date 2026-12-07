@@ -23,7 +23,6 @@ let searchTerm = "";
 
 const productGrid = document.getElementById("productGrid");
 const flashSaleProducts = document.getElementById("flashSaleProducts");
-const categoryList = document.getElementById("categoryList");
 const searchInput = document.getElementById("searchInput");
 const searchButton = document.getElementById("searchButton");
 
@@ -71,8 +70,13 @@ function getProductImage(product) {
 }
 
 function getCategoryName(product) {
-    if (product.category) {
+
+    if (product.category && typeof product.category === "string") {
         return product.category;
+    }
+
+    if (product.category && product.category.name) {
+        return product.category.name;
     }
 
     const category = allCategories.find(
@@ -94,10 +98,30 @@ function escapeHTML(value) {
 
 
 // ==========================================
+// LOAD CATEGORIES
+// ==========================================
+
+async function loadCategories() {
+
+    const { data, error } = await db
+        .from("categories")
+        .select("id,name");
+
+    if (error) {
+        console.error("Categories error:", error);
+        return;
+    }
+
+    allCategories = data || [];
+}
+
+
+// ==========================================
 // LOAD PRODUCTS
 // ==========================================
 
 async function loadProducts() {
+
     if (!productGrid) return;
 
     productGrid.innerHTML =
@@ -110,6 +134,7 @@ async function loadProducts() {
         .order("created_at", { ascending: false });
 
     if (error) {
+
         console.error("Products error:", error);
 
         productGrid.innerHTML =
@@ -126,33 +151,17 @@ async function loadProducts() {
 
 
 // ==========================================
-// LOAD CATEGORIES
-// ==========================================
-
-async function loadCategories() {
-    const { data, error } = await db
-        .from("categories")
-        .select("id,name");
-
-    if (error) {
-        console.error("Categories error:", error);
-        return;
-    }
-
-    allCategories = data || [];
-}
-
-
-// ==========================================
 // PRODUCT CARD
 // ==========================================
 
 function createProductCard(product, sale = null) {
+
     const card = document.createElement("div");
 
     card.className = "product-card";
 
     const image = getProductImage(product);
+
     const price = sale
         ? Number(sale.sale_price)
         : Number(product.price);
@@ -164,6 +173,7 @@ function createProductCard(product, sale = null) {
     const stock = Number(product.stock || 0);
 
     card.innerHTML = `
+
         ${sale ? '<div class="flash-label">FLASH SALE</div>' : ""}
 
         <img
@@ -177,7 +187,10 @@ function createProductCard(product, sale = null) {
             <h3>${escapeHTML(product.name)}</h3>
 
             <div class="product-price">
-                ${formatPrice(price)}
+
+                <span class="${sale ? "sale-price" : ""}">
+                    ${formatPrice(price)}
+                </span>
 
                 ${
                     oldPrice > price
@@ -186,14 +199,17 @@ function createProductCard(product, sale = null) {
                        </span>`
                     : ""
                 }
+
             </div>
 
             <p class="product-stock">
+
                 ${
                     stock > 0
                     ? `${stock} available`
                     : "Out of stock"
                 }
+
             </p>
 
             ${
@@ -229,9 +245,11 @@ function createProductCard(product, sale = null) {
     const button = card.querySelector(".add-cart-button");
 
     if (button && stock > 0) {
+
         button.addEventListener("click", () => {
             addToCart(product, price);
         });
+
     }
 
     return card;
@@ -243,8 +261,10 @@ function createProductCard(product, sale = null) {
 // ==========================================
 
 function openProduct(productId) {
+
     window.location.href =
         `product.html?id=${encodeURIComponent(productId)}`;
+
 }
 
 
@@ -253,45 +273,70 @@ function openProduct(productId) {
 // ==========================================
 
 function displayProducts() {
+
     if (!productGrid) return;
 
     productGrid.innerHTML = "";
 
     let filteredProducts = [...allProducts];
 
+    // CATEGORY FILTER
+
     if (activeCategory) {
-        filteredProducts = filteredProducts.filter(product =>
-            getCategoryName(product).toLowerCase() ===
-            activeCategory.toLowerCase()
-        );
+
+        filteredProducts = filteredProducts.filter(product => {
+
+            const productCategory =
+                getCategoryName(product).trim().toLowerCase();
+
+            return productCategory ===
+                activeCategory.trim().toLowerCase();
+
+        });
+
     }
 
+    // SEARCH FILTER
+
     if (searchTerm) {
+
         filteredProducts = filteredProducts.filter(product => {
-            const name = String(product.name || "").toLowerCase();
-            const description = String(product.description || "").toLowerCase();
-            const category = getCategoryName(product).toLowerCase();
+
+            const name =
+                String(product.name || "").toLowerCase();
+
+            const description =
+                String(product.description || "").toLowerCase();
+
+            const category =
+                getCategoryName(product).toLowerCase();
 
             return (
                 name.includes(searchTerm) ||
                 description.includes(searchTerm) ||
                 category.includes(searchTerm)
             );
+
         });
+
     }
 
     if (filteredProducts.length === 0) {
+
         productGrid.innerHTML =
-            '<p class="empty-message">No products found.</p>';
+            '<p class="empty-message">No products found in this category.</p>';
 
         return;
     }
 
     filteredProducts.forEach(product => {
+
         productGrid.appendChild(
             createProductCard(product)
         );
+
     });
+
 }
 
 
@@ -299,41 +344,115 @@ function displayProducts() {
 // CATEGORY FILTER
 // ==========================================
 
-function setupCategories() {
-    if (!categoryList) return;
+function updateCategoryAppearance() {
 
-    categoryList.querySelectorAll(".category-item").forEach(button => {
+    // Update filter buttons
+
+    document.querySelectorAll(
+        ".filter-buttons button[data-category]"
+    ).forEach(button => {
+
+        const category = button.dataset.category;
+
+        const isActive = activeCategory
+            ? category.toLowerCase() === activeCategory.toLowerCase()
+            : category.toLowerCase() === "all";
+
+        button.classList.toggle("active", isActive);
+
+    });
+
+    // Update category pictures
+
+    document.querySelectorAll(
+        ".category-card[data-category]"
+    ).forEach(card => {
+
+        const category = card.dataset.category;
+
+        card.classList.toggle(
+            "active",
+            Boolean(
+                activeCategory &&
+                category.toLowerCase() === activeCategory.toLowerCase()
+            )
+        );
+
+    });
+
+}
+
+
+function selectCategory(category) {
+
+    if (!category || category.toLowerCase() === "all") {
+
+        activeCategory = null;
+
+    } else {
+
+        activeCategory = category.trim();
+
+    }
+
+    // Clear search when a category is selected
+
+    searchTerm = "";
+
+    if (searchInput) {
+        searchInput.value = "";
+    }
+
+    hideSearchSuggestions();
+
+    updateCategoryAppearance();
+
+    displayProducts();
+
+    // Move to products
+
+    document.getElementById("shop")?.scrollIntoView({
+        behavior: "smooth"
+    });
+
+}
+
+
+function setupCategories() {
+
+    // CATEGORY PICTURES
+
+    document.querySelectorAll(
+        ".category-card[data-category]"
+    ).forEach(card => {
+
+        card.addEventListener("click", () => {
+
+            const category = card.dataset.category;
+
+            selectCategory(category);
+
+        });
+
+    });
+
+
+    // FILTER BUTTONS
+
+    document.querySelectorAll(
+        ".filter-buttons button[data-category]"
+    ).forEach(button => {
 
         button.addEventListener("click", () => {
 
             const category = button.dataset.category;
 
-            activeCategory =
-                activeCategory === category ? null : category;
-
-            categoryList.querySelectorAll(".category-item")
-                .forEach(item => item.classList.remove("active"));
-
-            if (activeCategory) {
-                button.classList.add("active");
-            }
-
-            searchTerm = "";
-
-            if (searchInput) {
-                searchInput.value = "";
-            }
-
-            hideSearchSuggestions();
-            displayProducts();
-
-            document.getElementById("shop")?.scrollIntoView({
-                behavior: "smooth"
-            });
+            selectCategory(category);
 
         });
 
     });
+
 }
 
 
@@ -351,8 +470,13 @@ function addToCart(product, price = product.price) {
 
     if (existingItem) {
 
-        if (Number(existingItem.quantity) >= Number(product.stock)) {
+        if (
+            Number(existingItem.quantity) >=
+            Number(product.stock)
+        ) {
+
             alert("You have reached the available stock quantity.");
+
             return;
         }
 
@@ -364,12 +488,14 @@ function addToCart(product, price = product.price) {
     } else {
 
         cart.push({
+
             id: product.id,
             name: product.name,
             price: Number(price),
             image: getProductImage(product),
             quantity: 1,
             stock: Number(product.stock || 0)
+
         });
 
     }
@@ -377,6 +503,7 @@ function addToCart(product, price = product.price) {
     saveCart(cart);
 
     alert(`${product.name} added to cart.`);
+
 }
 
 
@@ -389,6 +516,7 @@ function setupSearchStyles() {
     const style = document.createElement("style");
 
     style.textContent = `
+
         .search-area {
             position: relative;
         }
@@ -398,7 +526,8 @@ function setupSearchStyles() {
             top: calc(100% + 5px);
             left: 0;
             right: 0;
-            background: white;
+            background: #151515;
+            color: white;
             z-index: 10000;
             max-height: 350px;
             overflow-y: auto;
@@ -411,11 +540,11 @@ function setupSearchStyles() {
             gap: 12px;
             padding: 10px;
             cursor: pointer;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid #333;
         }
 
         .search-suggestion:hover {
-            background: #f5f5f5;
+            background: #252525;
         }
 
         .search-suggestion img {
@@ -444,9 +573,33 @@ function setupSearchStyles() {
             background: #777;
             cursor: not-allowed;
         }
+
+        .category-card.active {
+            border: 2px solid red;
+        }
+
+        .product-image,
+        .product-card h3 {
+            cursor: pointer;
+        }
+
+        .product-old-price {
+            text-decoration: line-through !important;
+            color: #999 !important;
+            font-size: 13px !important;
+            font-weight: normal;
+            margin-left: 7px;
+        }
+
+        .sale-price {
+            color: red !important;
+            font-weight: bold;
+        }
+
     `;
 
     document.head.appendChild(style);
+
 }
 
 
@@ -455,6 +608,7 @@ function setupSearchStyles() {
 // ==========================================
 
 let suggestionsBox = null;
+
 
 function createSearchSuggestions() {
 
@@ -467,13 +621,18 @@ function createSearchSuggestions() {
     suggestionsBox.style.display = "none";
 
     searchInput.parentElement.appendChild(suggestionsBox);
+
 }
 
 
 function hideSearchSuggestions() {
+
     if (suggestionsBox) {
+
         suggestionsBox.style.display = "none";
+
     }
+
 }
 
 
@@ -485,9 +644,14 @@ function showSearchSuggestions(term) {
 
     const matches = allProducts.filter(product => {
 
-        const name = String(product.name || "").toLowerCase();
-        const description = String(product.description || "").toLowerCase();
-        const category = getCategoryName(product).toLowerCase();
+        const name =
+            String(product.name || "").toLowerCase();
+
+        const description =
+            String(product.description || "").toLowerCase();
+
+        const category =
+            getCategoryName(product).toLowerCase();
 
         return (
             name.includes(term) ||
@@ -497,7 +661,9 @@ function showSearchSuggestions(term) {
 
     }).slice(0, 8);
 
+
     if (matches.length === 0) {
+
         suggestionsBox.innerHTML = `
             <div class="search-suggestion">
                 No matching products found.
@@ -505,8 +671,10 @@ function showSearchSuggestions(term) {
         `;
 
         suggestionsBox.style.display = "block";
+
         return;
     }
+
 
     matches.forEach(product => {
 
@@ -515,19 +683,26 @@ function showSearchSuggestions(term) {
         suggestion.className = "search-suggestion";
 
         suggestion.innerHTML = `
+
             <img
                 src="${escapeHTML(getProductImage(product))}"
                 alt="${escapeHTML(product.name)}"
             >
 
             <div class="search-suggestion-info">
+
                 <strong>${escapeHTML(product.name)}</strong>
+
                 <span>${formatPrice(product.price)}</span>
+
             </div>
+
         `;
 
         suggestion.addEventListener("click", () => {
+
             openProduct(product.id);
+
         });
 
         suggestionsBox.appendChild(suggestion);
@@ -535,8 +710,13 @@ function showSearchSuggestions(term) {
     });
 
     suggestionsBox.style.display = "block";
+
 }
 
+
+// ==========================================
+// SEARCH
+// ==========================================
 
 function setupSearch() {
 
@@ -544,30 +724,42 @@ function setupSearch() {
 
     createSearchSuggestions();
 
+
     searchInput.addEventListener("input", () => {
 
-        searchTerm = searchInput.value.trim().toLowerCase();
+        searchTerm =
+            searchInput.value.trim().toLowerCase();
 
         activeCategory = null;
 
-        categoryList?.querySelectorAll(".category-item")
-            .forEach(item => item.classList.remove("active"));
+        updateCategoryAppearance();
 
         displayProducts();
 
         if (searchTerm.length > 0) {
+
             showSearchSuggestions(searchTerm);
+
         } else {
+
             hideSearchSuggestions();
+
         }
 
     });
 
+
     searchButton?.addEventListener("click", () => {
 
-        searchTerm = searchInput.value.trim().toLowerCase();
+        searchTerm =
+            searchInput.value.trim().toLowerCase();
+
+        activeCategory = null;
+
+        updateCategoryAppearance();
 
         displayProducts();
+
         hideSearchSuggestions();
 
         document.getElementById("shop")?.scrollIntoView({
@@ -576,12 +768,13 @@ function setupSearch() {
 
     });
 
+
     document.addEventListener("click", event => {
 
-        if (
-            !event.target.closest(".search-area")
-        ) {
+        if (!event.target.closest(".search-area")) {
+
             hideSearchSuggestions();
+
         }
 
     });
@@ -620,6 +813,7 @@ async function loadFlashSales() {
     allFlashSales = (data || []).filter(sale => {
 
         const start = new Date(sale.start_at);
+
         const end = new Date(sale.end_at);
 
         const remaining =
@@ -635,6 +829,7 @@ async function loadFlashSales() {
     });
 
     displayFlashSales();
+
 }
 
 
@@ -679,6 +874,7 @@ function displayFlashSales() {
     });
 
     updateFlashCountdowns();
+
 }
 
 
@@ -701,11 +897,15 @@ function updateFlashCountdowns() {
             timer.textContent = "SALE ENDED";
 
             const card = timer.closest(".product-card");
+
             const button = card?.querySelector(".add-cart-button");
 
             if (button) {
+
                 button.disabled = true;
+
                 button.textContent = "SALE ENDED";
+
             }
 
             return;
@@ -749,6 +949,8 @@ async function initialiseStore() {
 
     setupCategories();
 
+    updateCategoryAppearance();
+
     await loadCategories();
 
     await loadProducts();
@@ -767,7 +969,9 @@ document.addEventListener("DOMContentLoaded", () => {
     initialiseStore();
 
     setInterval(() => {
+
         updateFlashCountdowns();
+
     }, 1000);
 
 });
