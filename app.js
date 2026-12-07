@@ -82,7 +82,6 @@ if (!toast) {
 }
 
 toast.textContent = message;
-
 toast.classList.remove("show");
 
 void toast.offsetWidth;
@@ -107,21 +106,45 @@ product.image ||
 "https://placehold.co/500x500?text=GEOWi%27S+OUTLOOK";
 }
 
+// Read the available stock quantity.
+// Supports both stock and stock_quantity.
+
 function getProductStock(product) {
 
-if (
-    product.stock === null ||
-    product.stock === undefined
-) {
-    console.error("Product has no stock value:", product);
-    return 0;
+const stock = Number(product.stock);
+const stockQuantity = Number(product.stock_quantity);
+
+const validStock =
+    product.stock !== null &&
+    product.stock !== undefined &&
+    Number.isFinite(stock) &&
+    stock >= 0;
+
+const validStockQuantity =
+    product.stock_quantity !== null &&
+    product.stock_quantity !== undefined &&
+    Number.isFinite(stockQuantity) &&
+    stockQuantity >= 0;
+
+if (validStock && stock > 0) {
+    return stock;
 }
 
-const stock = Number(product.stock);
+if (validStockQuantity && stockQuantity > 0) {
+    return stockQuantity;
+}
 
-return Number.isFinite(stock) && stock >= 0
-    ? stock
-    : 0;
+if (validStock) {
+    return stock;
+}
+
+if (validStockQuantity) {
+    return stockQuantity;
+}
+
+console.error("Product has no valid stock quantity:", product);
+
+return 0;
 
 }
 
@@ -201,10 +224,7 @@ if (error) {
 
 allProducts = data || [];
 
-console.log(
-    "Products loaded with admin stock quantities:",
-    allProducts
-);
+console.log("Products and stock quantities:", allProducts);
 
 displayProducts();
 displayFlashSales();
@@ -307,141 +327,9 @@ card.querySelector("h3").addEventListener(
 const button = card.querySelector(".add-cart-button");
 
 if (button && available) {
-
     button.addEventListener("click", () => {
         addToCart(product, price);
     });
-
-}
-
-return card;
-
-}
-
-// ==========================================
-// SEASONAL PRODUCT CARD
-// ==========================================
-
-function createSeasonalProductCard(product) {
-
-const card = document.createElement("div");
-
-card.className = "product-card seasonal-product-card";
-
-const image = getProductImage(product);
-
-const price = Number(product.seasonal_sale_price);
-
-const oldPrice = Number(product.price);
-
-const stock = getProductStock(product);
-
-const seasonalQuantity =
-    Number(product.seasonal_sale_quantity || 0);
-
-const quantitySold =
-    Number(product.seasonal_quantity_sold || 0);
-
-const seasonalRemaining = Math.max(
-    0,
-    seasonalQuantity - quantitySold
-);
-
-const available = stock > 0 && seasonalRemaining > 0;
-
-const saleName =
-    product.seasonal_sale_name || "SEASONAL SALE";
-
-card.innerHTML = `
-
-    <div class="seasonal-label">SEASONAL SALE</div>
-
-    <img
-        src="${escapeHTML(image)}"
-        alt="${escapeHTML(product.name)}"
-        class="product-image"
-    >
-
-    <div class="product-card-content">
-
-        <h3>${escapeHTML(product.name)}</h3>
-
-        <p class="seasonal-sale-name">
-            ${escapeHTML(saleName)}
-        </p>
-
-        ${
-            product.seasonal_sale_description
-            ? `<p class="seasonal-description">
-                ${escapeHTML(product.seasonal_sale_description)}
-               </p>`
-            : ""
-        }
-
-        <div class="product-price">
-
-            <span class="sale-price">
-                ${formatPrice(price)}
-            </span>
-
-            ${
-                oldPrice > price
-                ? `<span class="product-old-price">
-                    ${formatPrice(oldPrice)}
-                   </span>`
-                : ""
-            }
-
-        </div>
-
-        <p class="product-stock">
-            ${
-                available
-                ? `${stock} available`
-                : "Out of stock"
-            }
-        </p>
-
-        <p class="seasonal-quantity">
-            ${seasonalRemaining} seasonal offer(s) remaining
-        </p>
-
-        <p
-            class="seasonal-countdown"
-            data-seasonal-countdown="${escapeHTML(product.seasonal_end_date)}"
-        >
-            Calculating time...
-        </p>
-
-        <button
-            class="add-cart-button"
-            type="button"
-            ${!available ? "disabled" : ""}
-        >
-            ${available ? "ADD TO CART" : "SOLD OUT"}
-        </button>
-
-    </div>
-`;
-
-card.querySelector(".product-image").addEventListener(
-    "click",
-    () => openProduct(product.id)
-);
-
-card.querySelector("h3").addEventListener(
-    "click",
-    () => openProduct(product.id)
-);
-
-const button = card.querySelector(".add-cart-button");
-
-if (button && available) {
-
-    button.addEventListener("click", () => {
-        addToCart(product, price);
-    });
-
 }
 
 return card;
@@ -567,13 +455,9 @@ document.querySelectorAll(
 function selectCategory(category) {
 
 if (!category || category.toLowerCase() === "all") {
-
     activeCategory = null;
-
 } else {
-
     activeCategory = category.trim();
-
 }
 
 searchTerm = "";
@@ -601,9 +485,7 @@ document.querySelectorAll(
 ).forEach(card => {
 
     card.addEventListener("click", () => {
-
         selectCategory(card.dataset.category);
-
     });
 
 });
@@ -613,9 +495,7 @@ document.querySelectorAll(
 ).forEach(button => {
 
     button.addEventListener("click", () => {
-
         selectCategory(button.dataset.category);
-
     });
 
 });
@@ -639,9 +519,7 @@ const existingItem = cart.find(
 if (existingItem) {
 
     if (Number(existingItem.quantity) >= stock) {
-
         showToast("You have reached the available stock quantity.");
-
         return;
     }
 
@@ -649,15 +527,12 @@ if (existingItem) {
         Number(existingItem.quantity) + 1;
 
     existingItem.price = Number(price);
-
     existingItem.stock = stock;
 
 } else {
 
     if (stock <= 0) {
-
         showToast("This product is currently out of stock.");
-
         return;
     }
 
@@ -798,13 +673,7 @@ style.textContent = `
         margin-top: 7px;
     }
 
-    .seasonal-countdown {
-        color: red;
-        font-size: 12px;
-        font-weight: bold;
-        margin-top: 8px;
-    }
-
+    .seasonal-countdown,
     .flash-countdown {
         color: red;
         font-size: 12px;
@@ -869,9 +738,7 @@ searchInput.parentElement.appendChild(suggestionsBox);
 function hideSearchSuggestions() {
 
 if (suggestionsBox) {
-
     suggestionsBox.style.display = "none";
-
 }
 
 }
@@ -910,7 +777,6 @@ if (matches.length === 0) {
     `;
 
     suggestionsBox.style.display = "block";
-
     return;
 }
 
@@ -938,9 +804,7 @@ matches.forEach(product => {
     `;
 
     suggestion.addEventListener("click", () => {
-
         openProduct(product.id);
-
     });
 
     suggestionsBox.appendChild(suggestion);
@@ -973,13 +837,9 @@ searchInput.addEventListener("input", () => {
     displayProducts();
 
     if (searchTerm.length > 0) {
-
         showSearchSuggestions(searchTerm);
-
     } else {
-
         hideSearchSuggestions();
-
     }
 
 });
@@ -1006,9 +866,7 @@ searchButton?.addEventListener("click", () => {
 document.addEventListener("click", event => {
 
     if (!event.target.closest(".search-area")) {
-
         hideSearchSuggestions();
-
     }
 
 });
@@ -1046,7 +904,6 @@ const now = new Date();
 allFlashSales = (data || []).filter(sale => {
 
     const start = new Date(sale.start_at);
-
     const end = new Date(sale.end_at);
 
     const remaining =
@@ -1099,9 +956,9 @@ sales.forEach(sale => {
         item => String(item.id) === String(sale.product_id)
     );
 
-    const card = createProductCard(product, sale);
-
-    flashSaleProducts.appendChild(card);
+    flashSaleProducts.appendChild(
+        createProductCard(product, sale)
+    );
 
 });
 
@@ -1132,11 +989,8 @@ document.querySelectorAll("[data-countdown]").forEach(timer => {
         const button = card?.querySelector(".add-cart-button");
 
         if (button) {
-
             button.disabled = true;
-
             button.textContent = "SALE ENDED";
-
         }
 
         return;
@@ -1175,8 +1029,6 @@ if (!seasonalSaleProducts) return;
 
 seasonalSaleProducts.innerHTML =
     '<p class="loading-message">Loading seasonal sales...</p>';
-
-// Seasonal sales are saved on the products table.
 
 const { data, error } = await db
     .from("products")
@@ -1228,6 +1080,133 @@ allSeasonalSales = (data || []).filter(product => {
 });
 
 displaySeasonalSales();
+
+}
+
+// ==========================================
+// SEASONAL PRODUCT CARD
+// ==========================================
+
+function createSeasonalProductCard(product) {
+
+const card = document.createElement("div");
+
+card.className = "product-card seasonal-product-card";
+
+const image = getProductImage(product);
+
+const price = Number(product.seasonal_sale_price);
+
+const oldPrice = Number(product.price);
+
+const stock = getProductStock(product);
+
+const seasonalQuantity =
+    Number(product.seasonal_sale_quantity || 0);
+
+const quantitySold =
+    Number(product.seasonal_quantity_sold || 0);
+
+const seasonalRemaining = Math.max(
+    0,
+    seasonalQuantity - quantitySold
+);
+
+const available = stock > 0 && seasonalRemaining > 0;
+
+card.innerHTML = `
+
+    <div class="seasonal-label">SEASONAL SALE</div>
+
+    <img
+        src="${escapeHTML(image)}"
+        alt="${escapeHTML(product.name)}"
+        class="product-image"
+    >
+
+    <div class="product-card-content">
+
+        <h3>${escapeHTML(product.name)}</h3>
+
+        <p class="seasonal-sale-name">
+            ${escapeHTML(product.seasonal_sale_name || "SEASONAL SALE")}
+        </p>
+
+        ${
+            product.seasonal_sale_description
+            ? `<p class="seasonal-description">
+                ${escapeHTML(product.seasonal_sale_description)}
+               </p>`
+            : ""
+        }
+
+        <div class="product-price">
+
+            <span class="sale-price">
+                ${formatPrice(price)}
+            </span>
+
+            ${
+                oldPrice > price
+                ? `<span class="product-old-price">
+                    ${formatPrice(oldPrice)}
+                   </span>`
+                : ""
+            }
+
+        </div>
+
+        <p class="product-stock">
+            ${
+                available
+                ? `${stock} available`
+                : "Out of stock"
+            }
+        </p>
+
+        <p class="seasonal-quantity">
+            ${seasonalRemaining} seasonal offer(s) remaining
+        </p>
+
+        <p
+            class="seasonal-countdown"
+            data-seasonal-countdown="${escapeHTML(product.seasonal_end_date || "")}"
+        >
+            Calculating time...
+        </p>
+
+        <button
+            class="add-cart-button"
+            type="button"
+            ${!available ? "disabled" : ""}
+        >
+            ${available ? "ADD TO CART" : "SOLD OUT"}
+        </button>
+
+    </div>
+`;
+
+card.querySelector(".product-image").addEventListener(
+    "click",
+    () => openProduct(product.id)
+);
+
+card.querySelector("h3").addEventListener(
+    "click",
+    () => openProduct(product.id)
+);
+
+const button = card.querySelector(".add-cart-button");
+
+if (button && available) {
+
+    button.addEventListener("click", () => {
+        addToCart(product, price);
+    });
+
+}
+
+return card;
 
 }
 
@@ -1291,11 +1270,8 @@ document.querySelectorAll(
         const button = card?.querySelector(".add-cart-button");
 
         if (button) {
-
             button.disabled = true;
-
             button.textContent = "SALE ENDED";
-
         }
 
         return;
