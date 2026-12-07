@@ -12,7 +12,7 @@
 <style>
 :root {
     --black:#000;
-    --red:#ff0000;
+    --red:#f00;
     --white:#fff;
     --grey:#171717;
     --muted:#999;
@@ -346,7 +346,13 @@ td img {
 .sale-card p {
     font-size:13px;
     color:#aaa;
-    margin:5px 0;
+    margin:7px 0;
+}
+
+.sale-countdown {
+    color:#ff3333 !important;
+    font-weight:bold;
+    font-size:14px !important;
 }
 
 .checkbox-row {
@@ -577,60 +583,24 @@ td img {
 
     <div class="stats">
 
-        <div class="stat-card">
-            <p>Total Products</p>
-            <h2 id="statProducts">0</h2>
-        </div>
-
-        <div class="stat-card">
-            <p>Total Orders</p>
-            <h2 id="statOrders">0</h2>
-        </div>
-
-        <div class="stat-card">
-            <p>Pending Orders</p>
-            <h2 class="red" id="statPending">0</h2>
-        </div>
-
-        <div class="stat-card">
-            <p>Customers</p>
-            <h2 id="statCustomers">0</h2>
-        </div>
-
-        <div class="stat-card">
-            <p>Out of Stock</p>
-            <h2 class="red" id="statOutStock">0</h2>
-        </div>
-
-        <div class="stat-card">
-            <p>In Stock</p>
-            <h2 id="statInStock">0</h2>
-        </div>
-
-        <div class="stat-card">
-            <p>Delivered Orders</p>
-            <h2 id="statDelivered">0</h2>
-        </div>
-
-        <div class="stat-card">
-            <p>Revenue From Delivered Orders</p>
-            <h2 id="statRevenue">₦0</h2>
-        </div>
+        <div class="stat-card"><p>Total Products</p><h2 id="statProducts">0</h2></div>
+        <div class="stat-card"><p>Total Orders</p><h2 id="statOrders">0</h2></div>
+        <div class="stat-card"><p>Pending Orders</p><h2 class="red" id="statPending">0</h2></div>
+        <div class="stat-card"><p>Customers</p><h2 id="statCustomers">0</h2></div>
+        <div class="stat-card"><p>Out of Stock</p><h2 class="red" id="statOutStock">0</h2></div>
+        <div class="stat-card"><p>In Stock</p><h2 id="statInStock">0</h2></div>
+        <div class="stat-card"><p>Delivered Orders</p><h2 id="statDelivered">0</h2></div>
+        <div class="stat-card"><p>Revenue From Delivered Orders</p><h2 id="statRevenue">₦0</h2></div>
 
     </div>
 
     <div class="panel">
         <h3>Recent Orders</h3>
-
         <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
-                        <th>Order</th>
-                        <th>Customer</th>
-                        <th>Amount</th>
-                        <th>Status</th>
-                        <th>Date</th>
+                        <th>Order</th><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th>
                     </tr>
                 </thead>
                 <tbody id="recentOrders"></tbody>
@@ -659,13 +629,8 @@ td img {
             <table>
                 <thead>
                     <tr>
-                        <th>Picture</th>
-                        <th>Name</th>
-                        <th>Category</th>
-                        <th>Price</th>
-                        <th>Stock</th>
-                        <th>Availability</th>
-                        <th>Actions</th>
+                        <th>Picture</th><th>Name</th><th>Category</th>
+                        <th>Price</th><th>Stock</th><th>Availability</th><th>Actions</th>
                     </tr>
                 </thead>
                 <tbody id="productsTable"></tbody>
@@ -685,7 +650,6 @@ td img {
     </div>
 
     <div class="panel">
-
         <form id="productForm">
 
             <input type="hidden" id="productId">
@@ -719,7 +683,7 @@ td img {
                 <div class="field">
                     <label>Original Price / Slash Price (₦)</label>
                     <input type="number" id="compareAtPrice" min="0" step="0.01">
-                    <small class="small-note">This is the higher price displayed crossed out.</small>
+                    <small class="small-note">Higher price displayed crossed out.</small>
                 </div>
 
                 <div class="field">
@@ -747,7 +711,6 @@ td img {
             </div>
 
         </form>
-
     </div>
 
 </section>
@@ -771,12 +734,8 @@ td img {
             <table>
                 <thead>
                     <tr>
-                        <th>Order</th>
-                        <th>Customer</th>
-                        <th>Amount</th>
-                        <th>Status</th>
-                        <th>Date</th>
-                        <th>Action</th>
+                        <th>Order</th><th>Customer</th><th>Amount</th>
+                        <th>Status</th><th>Date</th><th>Action</th>
                     </tr>
                 </thead>
                 <tbody id="ordersTable"></tbody>
@@ -804,10 +763,7 @@ td img {
             <table>
                 <thead>
                     <tr>
-                        <th>Name</th>
-                        <th>Phone</th>
-                        <th>Customer ID</th>
-                        <th>Date Joined</th>
+                        <th>Name</th><th>Phone</th><th>Customer ID</th><th>Date Joined</th>
                     </tr>
                 </thead>
                 <tbody id="customersTable"></tbody>
@@ -827,28 +783,15 @@ td img {
     </div>
 
     <div class="stats">
-
-        <div class="stat-card">
-            <p>In Stock</p>
-            <h2 id="stockAvailable">0</h2>
-        </div>
-
-        <div class="stat-card">
-            <p>Out of Stock</p>
-            <h2 id="stockUnavailable">0</h2>
-        </div>
-
+        <div class="stat-card"><p>In Stock</p><h2 id="stockAvailable">0</h2></div>
+        <div class="stat-card"><p>Out of Stock</p><h2 id="stockUnavailable">0</h2></div>
     </div>
 
     <div class="panel">
         <div class="table-wrap">
             <table>
                 <thead>
-                    <tr>
-                        <th>Product</th>
-                        <th>Current Quantity</th>
-                        <th>Availability</th>
-                    </tr>
+                    <tr><th>Product</th><th>Current Quantity</th><th>Availability</th></tr>
                 </thead>
                 <tbody id="stockTable"></tbody>
             </table>
@@ -1024,9 +967,7 @@ td img {
             </div>
 
             <div class="form-actions">
-                <button class="btn" id="addAdminBtn" type="submit">
-                    Add Administrator
-                </button>
+                <button class="btn" id="addAdminBtn" type="submit">Add Administrator</button>
             </div>
 
         </form>
@@ -1044,12 +985,8 @@ td img {
             <table>
                 <thead>
                     <tr>
-                        <th>Full Name</th>
-                        <th>Email</th>
-                        <th>Role</th>
-                        <th>Date Joined</th>
-                        <th>Status</th>
-                        <th>Actions</th>
+                        <th>Full Name</th><th>Email</th><th>Role</th>
+                        <th>Date Joined</th><th>Status</th><th>Actions</th>
                     </tr>
                 </thead>
                 <tbody id="adminsTable">
@@ -1092,15 +1029,12 @@ td img {
     </div>
 
     <div class="panel">
-
         <h3>Store Information</h3>
-
         <p>Store: GEOWi'S OUTLOOK</p>
         <p style="margin-top:12px">WhatsApp: 0813 254 3543</p>
         <p style="margin-top:12px">Bank: KUDA MFB</p>
         <p style="margin-top:12px">Account Name: GABRIEL,WINNER OSAMAGBE</p>
         <p style="margin-top:12px">Account Number: 2059584948</p>
-
     </div>
 
 </section>
@@ -1150,11 +1084,11 @@ let currentAdmin = null;
 let currentOrderId = null;
 
 const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
 }[c]));
 
 const money = value =>
@@ -1168,7 +1102,8 @@ function notify(message, error = false) {
     box.textContent = message;
     box.style.display = "block";
     box.style.background = error ? "#680000" : "#064d24";
-    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    window.scrollTo({top:0,behavior:"smooth"});
 
     setTimeout(() => {
         box.style.display = "none";
@@ -1178,10 +1113,6 @@ function notify(message, error = false) {
 function setLoading(button, loading, text) {
     button.disabled = loading;
     button.textContent = loading ? "Please wait..." : text;
-}
-
-function isSuperAdmin() {
-    return currentAdmin?.role === "super_admin";
 }
 
 /* NAVIGATION */
@@ -1252,40 +1183,36 @@ overlay.addEventListener("click", closeMenu);
 
 async function verifyAdmin() {
 
-    const { data: { session }, error } = await db.auth.getSession();
+    const {data:{session},error} = await db.auth.getSession();
 
     if (error || !session) {
         location.href = "../login.html";
         return false;
     }
 
-    const { data: admin, error: adminError } = await db
+    const {data:admin,error:adminError} = await db
         .from("admins")
         .select("user_id,role,is_active,created_at")
-        .eq("user_id", session.user.id)
+        .eq("user_id",session.user.id)
         .maybeSingle();
 
     if (adminError) {
-        notify(
-            "Could not verify administrator permissions: " +
-            adminError.message,
-            true
-        );
+        notify("Could not verify administrator permissions: " + adminError.message,true);
         return false;
     }
 
     if (
         !admin ||
         admin.is_active !== true ||
-        !["admin", "super_admin"].includes(admin.role)
+        !["admin","super_admin"].includes(admin.role)
     ) {
-        notify("Administrator access denied.", true);
+        notify("Administrator access denied.",true);
 
         await db.auth.signOut();
 
         setTimeout(() => {
             location.href = "../login.html";
-        }, 1500);
+        },1500);
 
         return false;
     }
@@ -1299,7 +1226,7 @@ async function verifyAdmin() {
     return true;
 }
 
-$("logoutBtn").addEventListener("click", async () => {
+$("logoutBtn").addEventListener("click",async () => {
     await db.auth.signOut();
     location.href = "../login.html";
 });
@@ -1308,13 +1235,51 @@ $("logoutBtn").addEventListener("click", async () => {
 
 async function loadCategories() {
 
-    const { data, error } = await db
+    const requiredCategories = [
+        "Jewellery",
+        "Perfumes",
+        "Glasses",
+        "Wrist Watches",
+        "Engravings",
+        "Others"
+    ];
+
+    const {data:existing,error} = await db
+        .from("categories")
+        .select("id,name");
+
+    if (error) {
+        notify("Could not load categories: " + error.message,true);
+        return;
+    }
+
+    const existingNames = (existing || []).map(c =>
+        String(c.name).toLowerCase()
+    );
+
+    const missing = requiredCategories
+        .filter(name => !existingNames.includes(name.toLowerCase()))
+        .map(name => ({name}));
+
+    if (missing.length) {
+
+        const {error:insertError} = await db
+            .from("categories")
+            .insert(missing);
+
+        if (insertError) {
+            notify("Could not create categories: " + insertError.message,true);
+            return;
+        }
+    }
+
+    const {data,error:reloadError} = await db
         .from("categories")
         .select("id,name")
         .order("name");
 
-    if (error) {
-        notify("Could not load categories: " + error.message, true);
+    if (reloadError) {
+        notify(reloadError.message,true);
         return;
     }
 
@@ -1339,13 +1304,13 @@ function categoryName(id) {
 
 async function loadProducts() {
 
-    const { data, error } = await db
+    const {data,error} = await db
         .from("products")
         .select("*")
-        .order("created_at", { ascending: false });
+        .order("created_at",{ascending:false});
 
     if (error) {
-        notify("Could not load products: " + error.message, true);
+        notify("Could not load products: " + error.message,true);
         return;
     }
 
@@ -1375,29 +1340,21 @@ function renderProducts() {
                         : "-"
                     }
                 </td>
-
                 <td>${escapeHTML(p.name)}</td>
                 <td>${escapeHTML(categoryName(p.category_id))}</td>
                 <td>${money(p.price)}</td>
                 <td>${Number(p.stock || 0)}</td>
-
                 <td>
                     <span class="badge ${p.is_active ? "good" : "bad"}">
                         ${p.is_active ? "Active" : "Inactive"}
                     </span>
                 </td>
-
                 <td>
                     <div class="actions">
                         <button class="btn secondary"
-                            onclick="editProduct('${p.id}')">
-                            Edit
-                        </button>
-
+                            onclick="editProduct('${p.id}')">Edit</button>
                         <button class="btn danger"
-                            onclick="deleteProduct('${p.id}')">
-                            Delete
-                        </button>
+                            onclick="deleteProduct('${p.id}')">Delete</button>
                     </div>
                 </td>
             </tr>
@@ -1405,7 +1362,7 @@ function renderProducts() {
         : '<tr><td colspan="7" class="empty">No products found.</td></tr>';
 }
 
-$("productSearch").addEventListener("input", renderProducts);
+$("productSearch").addEventListener("input",renderProducts);
 
 function clearProductForm() {
     $("productForm").reset();
@@ -1416,9 +1373,9 @@ function clearProductForm() {
     $("currentImage").innerHTML = "";
 }
 
-$("clearProductBtn").addEventListener("click", clearProductForm);
+$("clearProductBtn").addEventListener("click",clearProductForm);
 
-window.editProduct = function (id) {
+window.editProduct = function(id) {
 
     const p = products.find(x => String(x.id) === String(id));
     if (!p) return;
@@ -1433,8 +1390,7 @@ window.editProduct = function (id) {
     $("productActive").checked = p.is_active !== false;
 
     $("currentImage").innerHTML = p.image_url
-        ? `<img src="${escapeHTML(p.image_url)}"
-             style="width:100px;margin-top:10px;border-radius:7px">`
+        ? `<img src="${escapeHTML(p.image_url)}" style="width:100px;margin-top:10px;border-radius:7px">`
         : "";
 
     $("productFormTitle").textContent = "Edit Product";
@@ -1457,21 +1413,20 @@ async function uploadImage(file) {
 
     const extension = file.name.split(".").pop().toLowerCase();
 
-    const path =
-        Date.now() + "-" +
+    const path = Date.now() + "-" +
         Math.random().toString(36).slice(2) +
         "." + extension;
 
-    const { data, error } = await db.storage
+    const {data,error} = await db.storage
         .from(BUCKET)
-        .upload(path, file, {
-            upsert: false,
-            contentType: file.type
+        .upload(path,file,{
+            upsert:false,
+            contentType:file.type
         });
 
     if (error) throw error;
 
-    const { data: publicData } = db.storage
+    const {data:publicData} = db.storage
         .from(BUCKET)
         .getPublicUrl(data.path);
 
@@ -1490,14 +1445,14 @@ function storagePathFromUrl(url) {
         : null;
 }
 
-$("productForm").addEventListener("submit", async event => {
+$("productForm").addEventListener("submit",async event => {
 
     event.preventDefault();
 
     const button = $("saveProductBtn");
     const oldText = button.textContent;
 
-    setLoading(button, true, oldText);
+    setLoading(button,true,oldText);
 
     try {
 
@@ -1507,9 +1462,7 @@ $("productForm").addEventListener("submit", async event => {
 
         let imageUrl = existing?.image_url || null;
 
-        if (file) {
-            imageUrl = await uploadImage(file);
-        }
+        if (file) imageUrl = await uploadImage(file);
 
         const price = Number($("productPrice").value);
         const compare = Number($("compareAtPrice").value) || null;
@@ -1519,15 +1472,15 @@ $("productForm").addEventListener("submit", async event => {
         }
 
         const payload = {
-            name: $("productName").value.trim(),
-            description: $("productDescription").value.trim(),
-            category_id: $("productCategory").value,
+            name:$("productName").value.trim(),
+            description:$("productDescription").value.trim(),
+            category_id:$("productCategory").value,
             price,
-            stock: Number($("productStock").value),
-            image_url: imageUrl,
-            compare_at_price: compare,
-            is_active: $("productActive").checked,
-            updated_at: new Date().toISOString()
+            stock:Number($("productStock").value),
+            image_url:imageUrl,
+            compare_at_price:compare,
+            is_active:$("productActive").checked,
+            updated_at:new Date().toISOString()
         };
 
         if (!payload.name || !payload.category_id) {
@@ -1535,7 +1488,7 @@ $("productForm").addEventListener("submit", async event => {
         }
 
         const result = id
-            ? await db.from("products").update(payload).eq("id", id)
+            ? await db.from("products").update(payload).eq("id",id)
             : await db.from("products").insert(payload);
 
         if (result.error) throw result.error;
@@ -1543,14 +1496,13 @@ $("productForm").addEventListener("submit", async event => {
         notify(id ? "Product updated successfully." : "Product added successfully.");
 
         clearProductForm();
-
         await loadProducts();
         showSection("products");
 
     } catch (error) {
 
         console.error(error);
-        notify(error.message || "Could not save product.", true);
+        notify(error.message || "Could not save product.",true);
 
     } finally {
 
@@ -1559,7 +1511,7 @@ $("productForm").addEventListener("submit", async event => {
     }
 });
 
-window.deleteProduct = async function (id) {
+window.deleteProduct = async function(id) {
 
     if (!confirm("Delete this product? This cannot be undone.")) return;
 
@@ -1570,17 +1522,17 @@ window.deleteProduct = async function (id) {
         const path = storagePathFromUrl(p?.image_url);
 
         if (path) {
-            const { error: storageError } = await db.storage
+            const {error:storageError} = await db.storage
                 .from(BUCKET)
                 .remove([path]);
 
             if (storageError) console.warn(storageError);
         }
 
-        const { error } = await db
+        const {error} = await db
             .from("products")
             .delete()
-            .eq("id", id);
+            .eq("id",id);
 
         if (error) throw error;
 
@@ -1588,7 +1540,7 @@ window.deleteProduct = async function (id) {
         await loadProducts();
 
     } catch (error) {
-        notify("Could not delete product: " + error.message, true);
+        notify("Could not delete product: " + error.message,true);
     }
 };
 
@@ -1611,7 +1563,7 @@ function updateProductSelectors() {
         '<option value="">Select product</option>' + options;
 }
 
-$("flashProduct").addEventListener("change", () => {
+$("flashProduct").addEventListener("change",() => {
 
     const p = products.find(x =>
         String(x.id) === $("flashProduct").value
@@ -1620,7 +1572,7 @@ $("flashProduct").addEventListener("change", () => {
     if (p) $("flashOriginalPrice").value = p.price;
 });
 
-$("seasonProduct").addEventListener("change", () => {
+$("seasonProduct").addEventListener("change",() => {
 
     const p = products.find(x =>
         String(x.id) === $("seasonProduct").value
@@ -1658,10 +1610,13 @@ function renderStock() {
 
 async function loadFlashSales() {
 
-    const { data, error } = await db
+    $("flashList").innerHTML =
+        '<p class="empty">Loading flash sales...</p>';
+
+    const {data,error} = await db
         .from("flash_sales")
         .select("*")
-        .order("start_date", { ascending: false });
+        .order("created_at",{ascending:false});
 
     if (error) {
         $("flashList").innerHTML =
@@ -1671,7 +1626,21 @@ async function loadFlashSales() {
     }
 
     flashSales = data || [];
+
     renderFlashSales();
+}
+
+function getFlashStatus(sale) {
+
+    const now = Date.now();
+    const start = new Date(sale.start_at).getTime();
+    const end = new Date(sale.end_at).getTime();
+
+    if (!sale.is_active) return "Inactive";
+    if (now < start) return "Scheduled";
+    if (now >= end) return "Expired";
+
+    return "Active";
 }
 
 function renderFlashSales() {
@@ -1688,18 +1657,13 @@ function renderFlashSales() {
             String(p.id) === String(s.product_id)
         );
 
-        const now = new Date();
-        const start = new Date(s.start_date);
-        const end = new Date(s.end_date);
+        const status = getFlashStatus(s);
 
-        let status = "Scheduled";
-
-        if (now >= start && now <= end && s.is_active) {
-            status = "Active";
-        }
-
-        if (now > end) status = "Expired";
-        if (!s.is_active) status = "Inactive";
+        const remaining = Math.max(
+            0,
+            Number(s.sale_quantity || 0) -
+            Number(s.quantity_sold || 0)
+        );
 
         return `
             <div class="sale-card">
@@ -1707,11 +1671,18 @@ function renderFlashSales() {
                 <h4>${escapeHTML(product?.name || "Product")}</h4>
 
                 <p>Original price: ${money(s.original_price)}</p>
-                <p>Flash price: ${money(s.sales_price)}</p>
-                <p>Sales quantity: ${s.sales_quantity}</p>
-                <p>Quantity sold: ${s.quantity_sold}</p>
-                <p>Starts: ${dateText(s.start_date)}</p>
-                <p>Ends: ${dateText(s.end_date)}</p>
+                <p>Flash price: ${money(s.sale_price)}</p>
+                <p>Sales quantity: ${Number(s.sale_quantity || 0)}</p>
+                <p>Quantity sold: ${Number(s.quantity_sold || 0)}</p>
+                <p>Remaining sale quantity: ${remaining}</p>
+
+                <p>Starts: ${dateText(s.start_at)}</p>
+                <p>Ends: ${dateText(s.end_at)}</p>
+
+                <p class="sale-countdown"
+                    data-admin-countdown="${escapeHTML(s.id)}">
+                    Calculating countdown...
+                </p>
 
                 <p>Status:
                     <span class="badge ${status === "Active" ? "good" : "bad"}">
@@ -1732,53 +1703,122 @@ function renderFlashSales() {
                     </button>
 
                 </div>
+
             </div>
         `;
 
     }).join("");
+
+    updateAdminFlashCountdowns();
 }
 
-$("flashForm").addEventListener("submit", async event => {
+function updateAdminFlashCountdowns() {
+
+    document.querySelectorAll("[data-admin-countdown]").forEach(timer => {
+
+        const sale = flashSales.find(s =>
+            String(s.id) === timer.dataset.adminCountdown
+        );
+
+        if (!sale) return;
+
+        const now = Date.now();
+        const start = new Date(sale.start_at).getTime();
+        const end = new Date(sale.end_at).getTime();
+
+        if (!sale.is_active) {
+            timer.textContent = "Promotion inactive";
+            return;
+        }
+
+        if (now < start) {
+
+            const distance = start - now;
+
+            timer.textContent =
+                "Starts in: " + formatCountdown(distance);
+
+            return;
+        }
+
+        if (now >= end) {
+            timer.textContent = "SALE ENDED";
+            return;
+        }
+
+        timer.textContent =
+            "Ends in: " + formatCountdown(end - now);
+    });
+}
+
+function formatCountdown(distance) {
+
+    const days = Math.floor(distance / 86400000);
+    const hours = Math.floor((distance / 3600000) % 24);
+    const minutes = Math.floor((distance / 60000) % 60);
+    const seconds = Math.floor((distance / 1000) % 60);
+
+    return `${days}d ${hours}h ${minutes}m ${seconds}s`;
+}
+
+$("flashForm").addEventListener("submit",async event => {
 
     event.preventDefault();
 
     const productId = $("flashProduct").value;
     const original = Number($("flashOriginalPrice").value);
-    const sale = Number($("flashSalesPrice").value);
+    const salePrice = Number($("flashSalesPrice").value);
     const quantity = Number($("flashQuantity").value);
     const start = $("flashStart").value;
     const end = $("flashEnd").value;
 
-    if (!productId || sale >= original || sale <= 0) {
-        notify("The flash sale price must be lower than the original price.", true);
+    if (!productId) {
+        notify("Select a product.",true);
         return;
     }
 
-    if (new Date(end) <= new Date(start)) {
-        notify("End date must be after start date.", true);
+    if (
+        !Number.isFinite(original) ||
+        !Number.isFinite(salePrice) ||
+        salePrice <= 0 ||
+        original <= 0 ||
+        salePrice >= original
+    ) {
+        notify("Flash sale price must be lower than original price.",true);
         return;
     }
 
-    if (quantity <= 0) {
-        notify("Enter a valid sales quantity.", true);
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+        notify("Enter a valid sales quantity.",true);
+        return;
+    }
+
+    if (!start || !end || new Date(end) <= new Date(start)) {
+        notify("End date must be after start date.",true);
         return;
     }
 
     const button = event.submitter;
-    setLoading(button, true, "Create Flash Sale");
+    const oldText = button.textContent;
+
+    setLoading(button,true,oldText);
 
     try {
 
-        const { error } = await db.from("flash_sales").insert({
-            product_id: productId,
-            original_price: original,
-            sales_price: sale,
-            sales_quantity: quantity,
-            quantity_sold: 0,
-            start_date: new Date(start).toISOString(),
-            end_date: new Date(end).toISOString(),
-            is_active: true
-        });
+        const payload = {
+            product_id:productId,
+            original_price:original,
+            sale_price:salePrice,
+            sale_quantity:quantity,
+            quantity_sold:0,
+            start_at:new Date(start).toISOString(),
+            end_at:new Date(end).toISOString(),
+            is_active:true
+        };
+
+        const {error} = await db
+            .from("flash_sales")
+            .insert(payload);
 
         if (error) throw error;
 
@@ -1790,57 +1830,63 @@ $("flashForm").addEventListener("submit", async event => {
 
     } catch (error) {
 
-        notify("Could not create flash sale: " + error.message, true);
+        console.error(error);
+        notify("Could not create flash sale: " + error.message,true);
 
     } finally {
 
         button.disabled = false;
-        button.textContent = "Create Flash Sale";
+        button.textContent = oldText;
     }
 });
 
-window.toggleFlash = async function (id, active) {
+window.toggleFlash = async function(id,active) {
 
-    const { error } = await db
+    const {error} = await db
         .from("flash_sales")
-        .update({ is_active: active })
-        .eq("id", id);
+        .update({is_active:active})
+        .eq("id",id);
 
     if (error) {
-        notify(error.message, true);
+        notify(error.message,true);
         return;
     }
 
     notify(active ? "Flash sale activated." : "Flash sale deactivated.");
-    loadFlashSales();
+
+    await loadFlashSales();
 };
 
-window.deleteFlash = async function (id) {
+window.deleteFlash = async function(id) {
 
     if (!confirm("Delete this flash sale record?")) return;
 
-    const { error } = await db
+    const {error} = await db
         .from("flash_sales")
         .delete()
-        .eq("id", id);
+        .eq("id",id);
 
     if (error) {
-        notify(error.message, true);
+        notify(error.message,true);
         return;
     }
 
     notify("Flash sale deleted.");
-    loadFlashSales();
+
+    await loadFlashSales();
 };
 
-/* SEASONAL SALES */
+/* SEASONAL SALES
+   This section retains the seasonal columns used by your earlier dashboard.
+   Those columns must exist in your products table.
+*/
 
 async function loadSeasonalSales() {
 
-    const { data, error } = await db
+    const {data,error} = await db
         .from("products")
         .select("*")
-        .not("seasonal_sale_name", "is", null);
+        .not("seasonal_sale_name","is",null);
 
     if (error) {
         $("seasonList").innerHTML =
@@ -1858,9 +1904,9 @@ async function loadSeasonalSales() {
 
     $("seasonList").innerHTML = seasonalProducts.map(p => {
 
-        const now = new Date();
-        const start = new Date(p.seasonal_start_date);
-        const end = new Date(p.seasonal_end_date);
+        const now = Date.now();
+        const start = new Date(p.seasonal_start_date).getTime();
+        const end = new Date(p.seasonal_end_date).getTime();
 
         let status = "Scheduled";
 
@@ -1875,7 +1921,6 @@ async function loadSeasonalSales() {
             <div class="sale-card">
 
                 <h4>${escapeHTML(p.seasonal_sale_name)}</h4>
-
                 <p>Product: ${escapeHTML(p.name)}</p>
                 <p>${escapeHTML(p.seasonal_sale_description || "")}</p>
                 <p>Regular price: ${money(p.price)}</p>
@@ -1904,13 +1949,14 @@ async function loadSeasonalSales() {
                     </button>
 
                 </div>
+
             </div>
         `;
 
     }).join("");
 }
 
-$("seasonalForm").addEventListener("submit", async event => {
+$("seasonalForm").addEventListener("submit",async event => {
 
     event.preventDefault();
 
@@ -1921,7 +1967,7 @@ $("seasonalForm").addEventListener("submit", async event => {
     );
 
     if (!product) {
-        notify("Select a valid product.", true);
+        notify("Select a valid product.",true);
         return;
     }
 
@@ -1931,41 +1977,43 @@ $("seasonalForm").addEventListener("submit", async event => {
     const end = $("seasonEnd").value;
 
     if (price <= 0 || price >= Number(product.price)) {
-        notify("Seasonal price must be lower than the regular product price.", true);
+        notify("Seasonal price must be lower than the regular price.",true);
         return;
     }
 
-    if (quantity <= 0) {
-        notify("Enter a valid promotion quantity.", true);
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+        notify("Enter a valid promotion quantity.",true);
         return;
     }
 
-    if (new Date(end) <= new Date(start)) {
-        notify("End date must be after start date.", true);
+    if (!start || !end || new Date(end) <= new Date(start)) {
+        notify("End date must be after start date.",true);
         return;
     }
 
     const button = event.submitter;
-    setLoading(button, true, "Save Seasonal Promotion");
+    const oldText = button.textContent;
+
+    setLoading(button,true,oldText);
 
     try {
 
         const payload = {
-            seasonal_sale_name: $("seasonName").value.trim(),
-            seasonal_sale_description: $("seasonDescription").value.trim(),
-            seasonal_sale_price: price,
-            seasonal_sale_quantity: quantity,
-            seasonal_quantity_sold: 0,
-            seasonal_start_date: new Date(start).toISOString(),
-            seasonal_end_date: new Date(end).toISOString(),
-            seasonal_is_active: true,
-            updated_at: new Date().toISOString()
+            seasonal_sale_name:$("seasonName").value.trim(),
+            seasonal_sale_description:$("seasonDescription").value.trim(),
+            seasonal_sale_price:price,
+            seasonal_sale_quantity:quantity,
+            seasonal_quantity_sold:0,
+            seasonal_start_date:new Date(start).toISOString(),
+            seasonal_end_date:new Date(end).toISOString(),
+            seasonal_is_active:true,
+            updated_at:new Date().toISOString()
         };
 
-        const { error } = await db
+        const {error} = await db
             .from("products")
             .update(payload)
-            .eq("id", productId);
+            .eq("id",productId);
 
         if (error) throw error;
 
@@ -1978,24 +2026,24 @@ $("seasonalForm").addEventListener("submit", async event => {
 
     } catch (error) {
 
-        notify("Could not save seasonal promotion: " + error.message, true);
+        notify("Could not save seasonal promotion: " + error.message,true);
 
     } finally {
 
         button.disabled = false;
-        button.textContent = "Save Seasonal Promotion";
+        button.textContent = oldText;
     }
 });
 
-window.toggleSeason = async function (id, active) {
+window.toggleSeason = async function(id,active) {
 
-    const { error } = await db
+    const {error} = await db
         .from("products")
-        .update({ seasonal_is_active: active })
-        .eq("id", id);
+        .update({seasonal_is_active:active})
+        .eq("id",id);
 
     if (error) {
-        notify(error.message, true);
+        notify(error.message,true);
         return;
     }
 
@@ -2003,26 +2051,26 @@ window.toggleSeason = async function (id, active) {
     loadSeasonalSales();
 };
 
-window.deleteSeason = async function (id) {
+window.deleteSeason = async function(id) {
 
     if (!confirm("Remove this seasonal promotion?")) return;
 
-    const { error } = await db
+    const {error} = await db
         .from("products")
         .update({
-            seasonal_sale_name: null,
-            seasonal_sale_description: null,
-            seasonal_sale_price: null,
-            seasonal_sale_quantity: 0,
-            seasonal_quantity_sold: 0,
-            seasonal_start_date: null,
-            seasonal_end_date: null,
-            seasonal_is_active: false
+            seasonal_sale_name:null,
+            seasonal_sale_description:null,
+            seasonal_sale_price:null,
+            seasonal_sale_quantity:0,
+            seasonal_quantity_sold:0,
+            seasonal_start_date:null,
+            seasonal_end_date:null,
+            seasonal_is_active:false
         })
-        .eq("id", id);
+        .eq("id",id);
 
     if (error) {
-        notify(error.message, true);
+        notify(error.message,true);
         return;
     }
 
@@ -2034,21 +2082,19 @@ window.deleteSeason = async function (id) {
 
 async function loadOrders() {
 
-    const { data, error } = await db
+    const {data,error} = await db
         .from("orders")
         .select("*")
-        .order("created_at", { ascending: false });
+        .order("created_at",{ascending:false});
 
     if (error) {
 
-        console.error("Orders loading error:", error);
+        console.error("Orders loading error:",error);
 
         $("ordersTable").innerHTML = `
-            <tr>
-                <td colspan="6">
-                    Could not load orders: ${escapeHTML(error.message)}
-                </td>
-            </tr>
+            <tr><td colspan="6">
+                Could not load orders: ${escapeHTML(error.message)}
+            </td></tr>
         `;
 
         return;
@@ -2071,60 +2117,49 @@ function renderOrders() {
     $("ordersTable").innerHTML = filtered.length
         ? filtered.map(o => `
             <tr>
-
                 <td>${escapeHTML(o.order_number || o.id)}</td>
-
                 <td>${escapeHTML(o.customer_name || "-")}</td>
-
                 <td>${money(o.total_amount)}</td>
-
                 <td>
                     <span class="badge ${
-                        ["delivered", "payment_confirmed"].includes(
+                        ["delivered","payment_confirmed"].includes(
                             String(o.status || "").toLowerCase()
                         ) ? "good" : "bad"
                     }">
                         ${escapeHTML(o.status || "-")}
                     </span>
                 </td>
-
                 <td>${dateText(o.created_at)}</td>
-
                 <td>
                     <button class="btn secondary"
-                        onclick="viewOrder('${o.id}')">
-                        Manage
-                    </button>
+                        onclick="viewOrder('${o.id}')">Manage</button>
                 </td>
-
             </tr>
         `).join("")
         : '<tr><td colspan="6" class="empty">No orders found.</td></tr>';
 }
 
-$("orderSearch").addEventListener("input", renderOrders);
-$("refreshOrders").addEventListener("click", loadOrders);
+$("orderSearch").addEventListener("input",renderOrders);
+$("refreshOrders").addEventListener("click",loadOrders);
 
-window.viewOrder = async function (id) {
+window.viewOrder = async function(id) {
 
     const order = orders.find(o => String(o.id) === String(id));
-
     if (!order) return;
 
     currentOrderId = order.id;
 
     $("orderModal").classList.add("open");
-    $("orderDetails").innerHTML = '<p>Loading order items...</p>';
+    $("orderDetails").innerHTML = "<p>Loading order items...</p>";
 
-    const { data: items, error } = await db
+    const {data:items,error} = await db
         .from("order_items")
         .select("*")
-        .eq("order_id", order.id);
+        .eq("order_id",order.id);
 
     if (error) {
         $("orderDetails").innerHTML =
-            '<p>Could not load order items: ' +
-            escapeHTML(error.message) + '</p>';
+            "<p>Could not load order items: " + escapeHTML(error.message) + "</p>";
         return;
     }
 
@@ -2133,86 +2168,43 @@ window.viewOrder = async function (id) {
     $("orderDetails").innerHTML = `
 
         <div class="order-block">
-
             <h3>Order Information</h3>
-
-            <p><strong>Order Number:</strong>
-                ${escapeHTML(order.order_number)}
-            </p>
-
-            <p><strong>Order Date:</strong>
-                ${dateText(order.created_at)}
-            </p>
-
-            <p><strong>Current Status:</strong>
-                ${escapeHTML(order.status)}
-            </p>
-
+            <p><strong>Order Number:</strong> ${escapeHTML(order.order_number)}</p>
+            <p><strong>Order Date:</strong> ${dateText(order.created_at)}</p>
+            <p><strong>Current Status:</strong> ${escapeHTML(order.status)}</p>
         </div>
 
         <div class="order-block">
-
             <h3>Customer Information</h3>
-
-            <p><strong>Name:</strong>
-                ${escapeHTML(order.customer_name)}
-            </p>
-
-            <p><strong>Phone:</strong>
-                ${escapeHTML(order.customer_phone)}
-            </p>
-
-            <p><strong>State:</strong>
-                ${escapeHTML(order.delivery_state)}
-            </p>
-
-            <p><strong>City:</strong>
-                ${escapeHTML(order.delivery_city)}
-            </p>
-
-            <p><strong>Area:</strong>
-                ${escapeHTML(order.delivery_area)}
-            </p>
-
-            <p><strong>Address:</strong>
-                ${escapeHTML(order.delivery_address)}
-            </p>
-
-            <p><strong>Landmark:</strong>
-                ${escapeHTML(order.delivery_landmark || "Not provided")}
-            </p>
-
+            <p><strong>Name:</strong> ${escapeHTML(order.customer_name)}</p>
+            <p><strong>Phone:</strong> ${escapeHTML(order.customer_phone)}</p>
+            <p><strong>State:</strong> ${escapeHTML(order.delivery_state)}</p>
+            <p><strong>City:</strong> ${escapeHTML(order.delivery_city)}</p>
+            <p><strong>Area:</strong> ${escapeHTML(order.delivery_area)}</p>
+            <p><strong>Address:</strong> ${escapeHTML(order.delivery_address)}</p>
+            <p><strong>Landmark:</strong> ${escapeHTML(order.delivery_landmark || "Not provided")}</p>
         </div>
 
         <div class="order-block">
-
             <h3>Ordered Products</h3>
 
             ${items.length ? items.map(item => `
-
                 <div class="order-item">
 
-                    ${
-                        item.product_image
+                    ${item.product_image
                         ? `<img src="${escapeHTML(item.product_image)}" alt="">`
                         : ""
                     }
 
                     <div class="order-item-info">
-
                         <strong>${escapeHTML(item.product_name)}</strong>
-
                         <p>Unit price: ${money(item.unit_price)}</p>
-
                         <p>Quantity: ${Number(item.quantity)}</p>
-
                         <p>Subtotal: ${money(item.line_total)}</p>
-
                     </div>
 
                 </div>
-
-            `).join("") : '<p>No products found for this order.</p>'}
+            `).join("") : "<p>No products found for this order.</p>"}
 
         </div>
 
@@ -2221,69 +2213,37 @@ window.viewOrder = async function (id) {
             <h3>Payment and Delivery</h3>
 
             <p>Product Subtotal: <strong>${money(order.subtotal)}</strong></p>
-
-            <p>Current Delivery Fee:
-                <strong>${money(order.delivery_fee)}</strong>
-            </p>
-
-            <p>Total Amount:
-                <strong>${money(order.total_amount)}</strong>
-            </p>
+            <p>Current Delivery Fee: <strong>${money(order.delivery_fee)}</strong></p>
+            <p>Total Amount: <strong>${money(order.total_amount)}</strong></p>
 
             <div class="order-controls">
 
                 <div class="field">
                     <label>Delivery Fee (₦)</label>
-                    <input type="number"
-                        id="orderDeliveryFee"
-                        min="0"
-                        step="0.01"
-                        value="${deliveryFee}">
+                    <input type="number" id="orderDeliveryFee"
+                        min="0" step="0.01" value="${deliveryFee}">
                 </div>
 
                 <div class="field">
                     <label>Order Status</label>
-
                     <select id="orderStatus">
-
-                        <option value="pending_confirmation">
-                            Pending Confirmation
-                        </option>
-
-                        <option value="payment_confirmed">
-                            Payment Confirmed
-                        </option>
-
-                        <option value="processing">
-                            Processing
-                        </option>
-
-                        <option value="out_for_delivery">
-                            Out for Delivery
-                        </option>
-
-                        <option value="delivered">
-                            Delivered
-                        </option>
-
-                        <option value="cancelled">
-                            Cancelled
-                        </option>
-
+                        <option value="pending_confirmation">Pending Confirmation</option>
+                        <option value="payment_confirmed">Payment Confirmed</option>
+                        <option value="processing">Processing</option>
+                        <option value="out_for_delivery">Out for Delivery</option>
+                        <option value="delivered">Delivered</option>
+                        <option value="cancelled">Cancelled</option>
                     </select>
                 </div>
 
                 <div class="field full">
                     <label>Updated Total</label>
-                    <input id="updatedOrderTotal"
-                        readonly
+                    <input id="updatedOrderTotal" readonly
                         value="${money(Number(order.subtotal || 0) + deliveryFee)}">
                 </div>
 
                 <div class="full">
-                    <button class="btn"
-                        id="saveOrderChanges"
-                        type="button">
+                    <button class="btn" id="saveOrderChanges" type="button">
                         Save Order Changes
                     </button>
                 </div>
@@ -2295,15 +2255,13 @@ window.viewOrder = async function (id) {
 
     $("orderStatus").value = order.status || "pending_confirmation";
 
-    $("orderDeliveryFee").addEventListener("input", () => {
-
+    $("orderDeliveryFee").addEventListener("input",() => {
         const fee = Number($("orderDeliveryFee").value || 0);
         const subtotal = Number(order.subtotal || 0);
-
         $("updatedOrderTotal").value = money(subtotal + fee);
     });
 
-    $("saveOrderChanges").addEventListener("click", saveOrderChanges);
+    $("saveOrderChanges").addEventListener("click",saveOrderChanges);
 };
 
 async function saveOrderChanges() {
@@ -2320,26 +2278,25 @@ async function saveOrderChanges() {
     const status = $("orderStatus").value;
 
     if (!Number.isFinite(deliveryFee) || deliveryFee < 0) {
-        notify("Enter a valid delivery fee.", true);
+        notify("Enter a valid delivery fee.",true);
         return;
     }
 
     const button = $("saveOrderChanges");
-
-    setLoading(button, true, "Save Order Changes");
+    setLoading(button,true,"Save Order Changes");
 
     try {
 
         const subtotal = Number(order.subtotal || 0);
 
-        const { error } = await db
+        const {error} = await db
             .from("orders")
             .update({
-                delivery_fee: deliveryFee,
-                total_amount: subtotal + deliveryFee,
-                status: status
+                delivery_fee:deliveryFee,
+                total_amount:subtotal + deliveryFee,
+                status
             })
-            .eq("id", currentOrderId);
+            .eq("id",currentOrderId);
 
         if (error) throw error;
 
@@ -2351,7 +2308,7 @@ async function saveOrderChanges() {
 
     } catch (error) {
 
-        notify("Could not update order: " + error.message, true);
+        notify("Could not update order: " + error.message,true);
 
     } finally {
 
@@ -2360,7 +2317,7 @@ async function saveOrderChanges() {
     }
 }
 
-$("closeOrderModal").addEventListener("click", () => {
+$("closeOrderModal").addEventListener("click",() => {
     $("orderModal").classList.remove("open");
     currentOrderId = null;
 });
@@ -2369,15 +2326,14 @@ $("closeOrderModal").addEventListener("click", () => {
 
 async function loadCustomers() {
 
-    const { data, error } = await db
+    const {data,error} = await db
         .from("profiles")
         .select("*")
-        .order("created_at", { ascending: false });
+        .order("created_at",{ascending:false});
 
     if (error) {
         $("customersTable").innerHTML =
-            '<tr><td colspan="4">' +
-            escapeHTML(error.message) + '</td></tr>';
+            '<tr><td colspan="4">' + escapeHTML(error.message) + '</td></tr>';
         return;
     }
 
@@ -2408,15 +2364,15 @@ function renderCustomers() {
         : '<tr><td colspan="4" class="empty">No customers found.</td></tr>';
 }
 
-$("customerSearch").addEventListener("input", renderCustomers);
+$("customerSearch").addEventListener("input",renderCustomers);
 
-/* ADMINISTRATOR MANAGEMENT */
+/* ADMINISTRATORS */
 
-async function adminAction(action, extra = {}) {
+async function adminAction(action,extra = {}) {
 
-    const { data, error } = await db.functions.invoke(
+    const {data,error} = await db.functions.invoke(
         "admin-management",
-        { body: { action, ...extra } }
+        {body:{action,...extra}}
     );
 
     if (error) {
@@ -2499,16 +2455,8 @@ async function loadAdmins() {
                         <td>${escapeHTML(a.email || "-")}</td>
                         <td>${escapeHTML(a.role || "admin")}</td>
                         <td>${dateText(a.created_at)}</td>
-
-                        <td>
-                            <span class="badge ${statusClass}">
-                                ${status}
-                            </span>
-                        </td>
-
-                        <td>
-                            <div class="actions">${actions || "-"}</div>
-                        </td>
+                        <td><span class="badge ${statusClass}">${status}</span></td>
+                        <td><div class="actions">${actions || "-"}</div></td>
                     </tr>
                 `;
 
@@ -2520,18 +2468,14 @@ async function loadAdmins() {
         console.error(error);
 
         $("adminsTable").innerHTML = `
-            <tr>
-                <td colspan="6" class="empty">
-                    ${escapeHTML(error.message)}
-                </td>
-            </tr>
+            <tr><td colspan="6" class="empty">${escapeHTML(error.message)}</td></tr>
         `;
     }
 }
 
-$("refreshAdmins").addEventListener("click", loadAdmins);
+$("refreshAdmins").addEventListener("click",loadAdmins);
 
-$("adminForm").addEventListener("submit", async event => {
+$("adminForm").addEventListener("submit",async event => {
 
     event.preventDefault();
 
@@ -2539,24 +2483,21 @@ $("adminForm").addEventListener("submit", async event => {
     const email = $("newAdminEmail").value.trim().toLowerCase();
 
     if (!email) {
-        notify("Enter an email address.", true);
+        notify("Enter an email address.",true);
         return;
     }
 
     const button = $("addAdminBtn");
-
-    setLoading(button, true, "Add Administrator");
+    setLoading(button,true,"Add Administrator");
 
     try {
 
-        await adminAction("invite", {
-            full_name: name,
+        await adminAction("invite",{
+            full_name:name,
             email
         });
 
-        notify(
-            "Administrator access approved. The person can now register using this email."
-        );
+        notify("Administrator access request completed.");
 
         $("adminForm").reset();
 
@@ -2564,7 +2505,7 @@ $("adminForm").addEventListener("submit", async event => {
 
     } catch (error) {
 
-        notify("Could not add administrator: " + error.message, true);
+        notify("Could not add administrator: " + error.message,true);
 
     } finally {
 
@@ -2573,7 +2514,7 @@ $("adminForm").addEventListener("submit", async event => {
     }
 });
 
-window.changeAdminStatus = async function (userId, action) {
+window.changeAdminStatus = async function(userId,action) {
 
     const verb = action === "suspend" ? "suspend" : "reactivate";
 
@@ -2583,59 +2524,51 @@ window.changeAdminStatus = async function (userId, action) {
 
     try {
 
-        await adminAction(action, { user_id: userId });
+        await adminAction(action,{user_id:userId});
 
-        notify(
-            "Administrator " +
-            (action === "suspend" ? "suspended." : "reactivated.")
-        );
+        notify("Administrator " +
+            (action === "suspend" ? "suspended." : "reactivated."));
 
         await loadAdmins();
 
     } catch (error) {
-        notify(error.message, true);
+        notify(error.message,true);
     }
 };
 
-window.removeAdmin = async function (userId) {
+window.removeAdmin = async function(userId) {
 
     if (!confirm(
         "Remove this person's administrator access? Their customer account and order history will remain."
-    )) {
-        return;
-    }
+    )) return;
 
     try {
 
-        await adminAction("delete", { user_id: userId });
+        await adminAction("delete",{user_id:userId});
 
-        notify(
-            "Administrator access removed. Their customer account and orders remain."
-        );
+        notify("Administrator access removed.");
 
         await loadAdmins();
 
     } catch (error) {
-        notify(error.message, true);
+        notify(error.message,true);
     }
 };
 
-window.removePendingAdmin = async function (email) {
+window.removePendingAdmin = async function(email) {
 
-    if (!confirm("Remove administrator approval for " + email + "?")) {
-        return;
-    }
+    if (!confirm("Remove administrator approval for " + email + "?")) return;
 
     try {
 
-        await adminAction("remove_approval", { email });
+        await adminAction("remove_approval",{email});
 
         notify("Pending administrator approval removed.");
 
         await loadAdmins();
 
     } catch (error) {
-        notify(error.message, true);
+        notify(error.message,true);
     }
 };
 
@@ -2672,17 +2605,16 @@ function updateOverviewCounts() {
     );
 
     const revenue = delivered.reduce(
-        (sum, o) => sum + Number(o.total_amount || 0),
+        (sum,o) => sum + Number(o.total_amount || 0),
         0
     );
 
     $("statPending").textContent = pending.length;
     $("statDelivered").textContent = delivered.length;
-
     $("statRevenue").textContent = money(revenue);
     $("reportRevenue").textContent = money(revenue);
 
-    $("recentOrders").innerHTML = orders.slice(0, 5).map(o => `
+    $("recentOrders").innerHTML = orders.slice(0,5).map(o => `
         <tr>
             <td>${escapeHTML(o.order_number || o.id)}</td>
             <td>${escapeHTML(o.customer_name || "-")}</td>
@@ -2691,9 +2623,7 @@ function updateOverviewCounts() {
             <td>${dateText(o.created_at)}</td>
         </tr>
     `).join("") || `
-        <tr>
-            <td colspan="5" class="empty">No recent orders.</td>
-        </tr>
+        <tr><td colspan="5" class="empty">No recent orders.</td></tr>
     `;
 }
 
@@ -2708,30 +2638,20 @@ async function loadOverview() {
     updateOverviewCounts();
 }
 
-/* AUTOMATIC PROMOTION EXPIRY */
+/* AUTOMATIC FLASH SALE EXPIRY */
 
 async function expirePromotions() {
 
     const now = new Date().toISOString();
 
-    const { error: flashError } = await db
+    const {error} = await db
         .from("flash_sales")
-        .update({ is_active: false })
-        .eq("is_active", true)
-        .lt("end_date", now);
+        .update({is_active:false})
+        .eq("is_active",true)
+        .lt("end_at",now);
 
-    if (flashError) {
-        console.warn("Flash expiry:", flashError);
-    }
-
-    const { error: seasonError } = await db
-        .from("products")
-        .update({ seasonal_is_active: false })
-        .eq("seasonal_is_active", true)
-        .lt("seasonal_end_date", now);
-
-    if (seasonError) {
-        console.warn("Season expiry:", seasonError);
+    if (error) {
+        console.warn("Flash expiry:",error);
     }
 }
 
@@ -2754,6 +2674,8 @@ async function init() {
     ]);
 
     updateOverviewCounts();
+
+    setInterval(updateAdminFlashCountdowns,1000);
 }
 
 init();
