@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+a<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -338,17 +338,31 @@ button {
     margin-bottom:8px;
 }
 
+/* PRODUCT PRICES */
+
 .product-price {
     font-size:17px;
     font-weight:bold;
     color:white;
 }
 
-.old-price {
-    text-decoration:line-through;
-    color:#888;
-    font-size:12px;
+/* ORIGINAL PRICE: CROSSED OUT */
+
+.old-price,
+.product-old-price {
+    text-decoration:line-through !important;
+    color:#999 !important;
+    font-size:13px !important;
+    font-weight:normal;
     margin-left:7px;
+}
+
+/* DISCOUNTED PRICE */
+
+.sale-price {
+    color:var(--red) !important;
+    font-size:18px;
+    font-weight:bold;
 }
 
 .product-card button {
@@ -627,28 +641,34 @@ button {
             </div>
         </div>
 
+        <!-- WRIST WATCHES -->
+
         <div class="category-card" data-category="Wrist Watches">
             <img
-                src="https://carterasdepiel.es/img/cms/54544.jpg"
-                alt="Leather belt">
+                src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700"
+                alt="Wristwatch">
             <div class="category-overlay">
                 <h3>Wrist Watches <span>→</span></h3>
             </div>
         </div>
 
+        <!-- ENGRAVINGS -->
+
         <div class="category-card" data-category="Engravings">
             <img
                 src="https://www.qitianjewelry.com/cdn/shop/products/IMG_5616.jpg?v=1679910815&width=1946"
-                alt="Gold bracelet engraved with Jessica">
+                alt="Gold engraved bracelet">
             <div class="category-overlay">
                 <h3>Engravings <span>→</span></h3>
             </div>
         </div>
 
+        <!-- OTHERS: BELT -->
+
         <div class="category-card" data-category="Others">
             <img
-                src="https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=700"
-                alt="Other accessories">
+                src="https://carterasdepiel.es/img/cms/54544.jpg"
+                alt="Leather belt">
             <div class="category-overlay">
                 <h3>Others <span>→</span></h3>
             </div>
@@ -663,7 +683,7 @@ button {
 <section class="section flash-section" id="flash-sales">
 
     <div class="flash-heading">
-        <h2>⚡ FLASH SALES</h2>
+        <h2>FLASH SALES</h2>
         <p>Limited-time deals. Shop before they end!</p>
     </div>
 
