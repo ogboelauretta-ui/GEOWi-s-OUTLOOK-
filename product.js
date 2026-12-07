@@ -14,9 +14,17 @@ let selectedQuantity = 1;
 const productParams = new URLSearchParams(window.location.search);
 const currentProductId = productParams.get("id");
 
+// ======================================
+// PRICE FORMAT
+// ======================================
+
 function productPrice(price) {
     return "₦" + Number(price || 0).toLocaleString("en-NG");
 }
+
+// ======================================
+// PRODUCT IMAGE
+// ======================================
 
 function productImage(product) {
     if (product.image_url) return product.image_url;
@@ -87,6 +95,7 @@ async function fetchProduct() {
     image.alt = data.name;
 
     image.onerror = () => {
+        image.onerror = null;
         image.src =
             "https://placehold.co/600x600/f5f2ed/777?text=GEOWi%27S+OUTLOOK";
     };
@@ -111,7 +120,8 @@ const imagePreview = document.getElementById("imagePreview");
 const previewImage = document.getElementById("previewImage");
 const previewDescription = document.getElementById("previewDescription");
 
-const productImageElement = document.getElementById("productImage");
+const productImageContainer =
+    document.getElementById("productImageContainer");
 
 function openImagePreview() {
     if (!currentProduct) return;
@@ -137,14 +147,21 @@ function closeImagePreview() {
     document.body.style.overflow = "";
 }
 
-productImageElement.addEventListener("click", openImagePreview);
+// Make the entire product image area clickable
+
+productImageContainer.addEventListener(
+    "click",
+    openImagePreview
+);
+
+// Close button
 
 document.getElementById("closePreview").addEventListener(
     "click",
     closeImagePreview
 );
 
-// Close when customer taps outside the image
+// Close when customer taps outside the preview content
 
 imagePreview.addEventListener("click", (event) => {
     if (event.target === imagePreview) {
@@ -152,10 +169,13 @@ imagePreview.addEventListener("click", (event) => {
     }
 });
 
-// Close with Escape key
+// Close using Escape key
 
 document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && imagePreview.classList.contains("active")) {
+    if (
+        event.key === "Escape" &&
+        imagePreview.classList.contains("active")
+    ) {
         closeImagePreview();
     }
 });
