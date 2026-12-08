@@ -17,8 +17,8 @@ let allSeasonalSales = [];
 
 let activeCategory = null;
 let searchTerm = "";
-
 let toastTimer;
+let suggestionsBox = null;
 
 // ==========================================
 // ELEMENTS
@@ -105,52 +105,42 @@ product.image ||
 "https://placehold.co/500x500?text=GEOWi%27S+OUTLOOK";
 }
 
-// Read the available stock quantity.
-// Supports both stock and stock_quantity.
+// Use stock_quantity as the main stock column.
+// Fall back to stock only if stock_quantity is absent.
 
 function getProductStock(product) {
+if (
+product.stock_quantity !== null &&
+product.stock_quantity !== undefined &&
+product.stock_quantity !== ""
+) {
+const quantity = Number(product.stock_quantity);
 
-const stock = Number(product.stock);
-const stockQuantity = Number(product.stock_quantity);
+    return Number.isFinite(quantity) && quantity >= 0
+        ? quantity
+        : 0;
+}
 
-const validStock =
+if (
     product.stock !== null &&
     product.stock !== undefined &&
-    Number.isFinite(stock) &&
-    stock >= 0;
+    product.stock !== ""
+) {
+    const quantity = Number(product.stock);
 
-const validStockQuantity =
-    product.stock_quantity !== null &&
-    product.stock_quantity !== undefined &&
-    Number.isFinite(stockQuantity) &&
-    stockQuantity >= 0;
-
-if (validStock && stock > 0) {
-    return stock;
+    return Number.isFinite(quantity) && quantity >= 0
+        ? quantity
+        : 0;
 }
 
-if (validStockQuantity && stockQuantity > 0) {
-    return stockQuantity;
-}
-
-if (validStock) {
-    return stock;
-}
-
-if (validStockQuantity) {
-    return stockQuantity;
-}
-
-console.error("Product has no valid stock quantity:", product);
-
+console.error("Product has no stock quantity:", product);
 return 0;
 
 }
 
 function getCategoryName(product) {
-
 if (product.category && typeof product.category === "string") {
-    return product.category;
+return product.category;
 }
 
 if (product.category && product.category.name) {
@@ -165,7 +155,7 @@ return category ? category.name : "Others";
 
 }
 
-// FIXED ESCAPE HTML FUNCTION
+// CORRECTED ESCAPE HTML FUNCTION
 
 function escapeHTML(value) {
 return String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -182,10 +172,9 @@ return String(value ?? "").replace(/[&<>"']/g, character => ({
 // ==========================================
 
 async function loadCategories() {
-
 const { data, error } = await db
-    .from("categories")
-    .select("id,name");
+.from("categories")
+.select("id,name");
 
 if (error) {
     console.error("Categories error:", error);
@@ -201,11 +190,13 @@ allCategories = data || [];
 // ==========================================
 
 async function loadProducts() {
-
-if (!productGrid) return;
+if (!productGrid) {
+console.error("productGrid element was not found.");
+return;
+}
 
 productGrid.innerHTML =
-    '<p class="loading-message">Loading products...</p>';
+    '<p class="empty-message">Loading products...</p>';
 
 const { data, error } = await db
     .from("products")
@@ -214,7 +205,6 @@ const { data, error } = await db
     .order("created_at", { ascending: false });
 
 if (error) {
-
     console.error("Products error:", error);
 
     productGrid.innerHTML =
@@ -225,7 +215,11 @@ if (error) {
 
 allProducts = data || [];
 
-console.log("Products and stock quantities:", allProducts);
+console.log("Products loaded:", allProducts);
+console.log("Product stock quantities:", allProducts.map(product => ({
+    name: product.name,
+    stock_quantity: product.stock_quantity
+})));
 
 displayProducts();
 displayFlashSales();
@@ -238,7 +232,6 @@ displaySeasonalSales();
 // ==========================================
 
 function createProductCard(product, sale = null) {
-
 const card = document.createElement("div");
 
 card.className = "product-card";
@@ -254,11 +247,9 @@ const oldPrice = sale
     : Number(product.compare_at_price || 0);
 
 const stock = getProductStock(product);
-
 const available = stock > 0;
 
 card.innerHTML = `
-
     ${sale ? '<div class="flash-label">FLASH SALE</div>' : ""}
 
     <img
@@ -281,18 +272,14 @@ card.innerHTML = `
                 oldPrice > price
                 ? `<span class="product-old-price">
                     ${formatPrice(oldPrice)}
-                   </span>`
+                </span>`
                 : ""
             }
 
         </div>
 
         <p class="product-stock">
-            ${
-                available
-                ? `${stock} available`
-                : "Out of stock"
-            }
+            ${available ? `${stock} available` : "Out of stock"}
         </p>
 
         ${
@@ -300,7 +287,7 @@ card.innerHTML = `
             ? `<p class="flash-countdown"
                 data-countdown="${escapeHTML(sale.end_at)}">
                 Calculating time...
-               </p>`
+            </p>`
             : ""
         }
 
@@ -342,10 +329,8 @@ return card;
 // ==========================================
 
 function openProduct(productId) {
-
 window.location.href =
-    `product.html?id=${encodeURIComponent(productId)}`;
-
+"product.html?id=${encodeURIComponent(productId)}";
 }
 
 // ==========================================
@@ -353,7 +338,6 @@ window.location.href =
 // ==========================================
 
 function displayProducts() {
-
 if (!productGrid) return;
 
 productGrid.innerHTML = "";
@@ -361,44 +345,30 @@ productGrid.innerHTML = "";
 let filteredProducts = [...allProducts];
 
 if (activeCategory) {
-
     filteredProducts = filteredProducts.filter(product => {
-
         const productCategory =
             getCategoryName(product).trim().toLowerCase();
 
         return productCategory ===
             activeCategory.trim().toLowerCase();
-
     });
-
 }
 
 if (searchTerm) {
-
     filteredProducts = filteredProducts.filter(product => {
-
-        const name =
-            String(product.name || "").toLowerCase();
-
-        const description =
-            String(product.description || "").toLowerCase();
-
-        const category =
-            getCategoryName(product).toLowerCase();
+        const name = String(product.name || "").toLowerCase();
+        const description = String(product.description || "").toLowerCase();
+        const category = getCategoryName(product).toLowerCase();
 
         return (
             name.includes(searchTerm) ||
             description.includes(searchTerm) ||
             category.includes(searchTerm)
         );
-
     });
-
 }
 
 if (filteredProducts.length === 0) {
-
     productGrid.innerHTML =
         '<p class="empty-message">No products found in this category.</p>';
 
@@ -406,11 +376,7 @@ if (filteredProducts.length === 0) {
 }
 
 filteredProducts.forEach(product => {
-
-    productGrid.appendChild(
-        createProductCard(product)
-    );
-
+    productGrid.appendChild(createProductCard(product));
 });
 
 }
@@ -420,25 +386,21 @@ filteredProducts.forEach(product => {
 // ==========================================
 
 function updateCategoryAppearance() {
-
 document.querySelectorAll(
-    ".filter-buttons button[data-category]"
+".filter-buttons button[data-category]"
 ).forEach(button => {
-
-    const category = button.dataset.category;
+const category = button.dataset.category;
 
     const isActive = activeCategory
         ? category.toLowerCase() === activeCategory.toLowerCase()
         : category.toLowerCase() === "all";
 
     button.classList.toggle("active", isActive);
-
 });
 
 document.querySelectorAll(
     ".category-card[data-category]"
 ).forEach(card => {
-
     const category = card.dataset.category;
 
     card.classList.toggle(
@@ -448,17 +410,15 @@ document.querySelectorAll(
             category.toLowerCase() === activeCategory.toLowerCase()
         )
     );
-
 });
 
 }
 
 function selectCategory(category) {
-
 if (!category || category.toLowerCase() === "all") {
-    activeCategory = null;
+activeCategory = null;
 } else {
-    activeCategory = category.trim();
+activeCategory = category.trim();
 }
 
 searchTerm = "";
@@ -468,9 +428,7 @@ if (searchInput) {
 }
 
 hideSearchSuggestions();
-
 updateCategoryAppearance();
-
 displayProducts();
 
 document.getElementById("shop")?.scrollIntoView({
@@ -480,25 +438,20 @@ document.getElementById("shop")?.scrollIntoView({
 }
 
 function setupCategories() {
-
 document.querySelectorAll(
-    ".category-card[data-category]"
+".category-card[data-category]"
 ).forEach(card => {
-
-    card.addEventListener("click", () => {
-        selectCategory(card.dataset.category);
-    });
-
+card.addEventListener("click", () => {
+selectCategory(card.dataset.category);
+});
 });
 
 document.querySelectorAll(
     ".filter-buttons button[data-category]"
 ).forEach(button => {
-
     button.addEventListener("click", () => {
         selectCategory(button.dataset.category);
     });
-
 });
 
 }
@@ -508,9 +461,7 @@ document.querySelectorAll(
 // ==========================================
 
 function addToCart(product, price = product.price) {
-
 const cart = getCart();
-
 const stock = getProductStock(product);
 
 const existingItem = cart.find(
@@ -518,7 +469,6 @@ const existingItem = cart.find(
 );
 
 if (existingItem) {
-
     if (Number(existingItem.quantity) >= stock) {
         showToast("You have reached the available stock quantity.");
         return;
@@ -531,27 +481,22 @@ if (existingItem) {
     existingItem.stock = stock;
 
 } else {
-
     if (stock <= 0) {
         showToast("This product is currently out of stock.");
         return;
     }
 
     cart.push({
-
         id: product.id,
         name: product.name,
         price: Number(price),
         image: getProductImage(product),
         quantity: 1,
         stock: stock
-
     });
-
 }
 
 saveCart(cart);
-
 showToast(`${product.name} added to cart.`);
 
 }
@@ -561,11 +506,9 @@ showToast(`${product.name} added to cart.`);
 // ==========================================
 
 function setupSearchStyles() {
-
 const style = document.createElement("style");
 
 style.textContent = `
-
     .search-area {
         position: relative;
     }
@@ -709,7 +652,6 @@ style.textContent = `
         visibility: visible;
         transform: translate(-50%, 0);
     }
-
 `;
 
 document.head.appendChild(style);
@@ -720,16 +662,12 @@ document.head.appendChild(style);
 // SEARCH SUGGESTIONS
 // ==========================================
 
-let suggestionsBox = null;
-
 function createSearchSuggestions() {
-
-if (!searchInput) return;
+if (!searchInput || !searchInput.parentElement) return;
 
 suggestionsBox = document.createElement("div");
 
 suggestionsBox.className = "search-suggestions";
-
 suggestionsBox.style.display = "none";
 
 searchInput.parentElement.appendChild(suggestionsBox);
@@ -737,40 +675,29 @@ searchInput.parentElement.appendChild(suggestionsBox);
 }
 
 function hideSearchSuggestions() {
-
 if (suggestionsBox) {
-    suggestionsBox.style.display = "none";
+suggestionsBox.style.display = "none";
 }
-
 }
 
 function showSearchSuggestions(term) {
-
 if (!suggestionsBox) return;
 
 suggestionsBox.innerHTML = "";
 
 const matches = allProducts.filter(product => {
-
-    const name =
-        String(product.name || "").toLowerCase();
-
-    const description =
-        String(product.description || "").toLowerCase();
-
-    const category =
-        getCategoryName(product).toLowerCase();
+    const name = String(product.name || "").toLowerCase();
+    const description = String(product.description || "").toLowerCase();
+    const category = getCategoryName(product).toLowerCase();
 
     return (
         name.includes(term) ||
         description.includes(term) ||
         category.includes(term)
     );
-
 }).slice(0, 8);
 
 if (matches.length === 0) {
-
     suggestionsBox.innerHTML = `
         <div class="search-suggestion">
             No matching products found.
@@ -782,26 +709,20 @@ if (matches.length === 0) {
 }
 
 matches.forEach(product => {
-
     const suggestion = document.createElement("div");
 
     suggestion.className = "search-suggestion";
 
     suggestion.innerHTML = `
-
         <img
             src="${escapeHTML(getProductImage(product))}"
             alt="${escapeHTML(product.name)}"
         >
 
         <div class="search-suggestion-info">
-
             <strong>${escapeHTML(product.name)}</strong>
-
             <span>${formatPrice(product.price)}</span>
-
         </div>
-
     `;
 
     suggestion.addEventListener("click", () => {
@@ -809,7 +730,6 @@ matches.forEach(product => {
     });
 
     suggestionsBox.appendChild(suggestion);
-
 });
 
 suggestionsBox.style.display = "block";
@@ -821,20 +741,17 @@ suggestionsBox.style.display = "block";
 // ==========================================
 
 function setupSearch() {
-
 if (!searchInput) return;
 
 createSearchSuggestions();
 
 searchInput.addEventListener("input", () => {
-
     searchTerm =
         searchInput.value.trim().toLowerCase();
 
     activeCategory = null;
 
     updateCategoryAppearance();
-
     displayProducts();
 
     if (searchTerm.length > 0) {
@@ -842,34 +759,27 @@ searchInput.addEventListener("input", () => {
     } else {
         hideSearchSuggestions();
     }
-
 });
 
 searchButton?.addEventListener("click", () => {
-
     searchTerm =
         searchInput.value.trim().toLowerCase();
 
     activeCategory = null;
 
     updateCategoryAppearance();
-
     displayProducts();
-
     hideSearchSuggestions();
 
     document.getElementById("shop")?.scrollIntoView({
         behavior: "smooth"
     });
-
 });
 
 document.addEventListener("click", event => {
-
     if (!event.target.closest(".search-area")) {
         hideSearchSuggestions();
     }
-
 });
 
 }
@@ -879,11 +789,10 @@ document.addEventListener("click", event => {
 // ==========================================
 
 async function loadFlashSales() {
-
 if (!flashSaleProducts) return;
 
 flashSaleProducts.innerHTML =
-    '<p class="loading-message">Loading available offers...</p>';
+    '<p class="empty-message">Loading available offers...</p>';
 
 const { data, error } = await db
     .from("flash_sales")
@@ -891,7 +800,6 @@ const { data, error } = await db
     .eq("is_active", true);
 
 if (error) {
-
     console.error("Flash sales error:", error);
 
     flashSaleProducts.innerHTML =
@@ -903,7 +811,6 @@ if (error) {
 const now = new Date();
 
 allFlashSales = (data || []).filter(sale => {
-
     const start = new Date(sale.start_at);
     const end = new Date(sale.end_at);
 
@@ -916,7 +823,6 @@ allFlashSales = (data || []).filter(sale => {
         end > now &&
         remaining > 0
     );
-
 });
 
 displayFlashSales();
@@ -928,23 +834,17 @@ displayFlashSales();
 // ==========================================
 
 function displayFlashSales() {
-
 if (!flashSaleProducts) return;
 
 flashSaleProducts.innerHTML = "";
 
 const sales = allFlashSales.filter(sale => {
-
-    const product = allProducts.find(
+    return allProducts.some(
         item => String(item.id) === String(sale.product_id)
     );
-
-    return Boolean(product);
-
 });
 
 if (sales.length === 0) {
-
     flashSaleProducts.innerHTML =
         '<p class="empty-message">No active Flash Sales at the moment.</p>';
 
@@ -952,7 +852,6 @@ if (sales.length === 0) {
 }
 
 sales.forEach(sale => {
-
     const product = allProducts.find(
         item => String(item.id) === String(sale.product_id)
     );
@@ -960,7 +859,6 @@ sales.forEach(sale => {
     flashSaleProducts.appendChild(
         createProductCard(product, sale)
     );
-
 });
 
 updateFlashCountdowns();
@@ -972,21 +870,17 @@ updateFlashCountdowns();
 // ==========================================
 
 function updateFlashCountdowns() {
-
 document.querySelectorAll("[data-countdown]").forEach(timer => {
-
-    const endTime = new Date(
-        timer.dataset.countdown
-    ).getTime();
+const endTime = new Date(
+timer.dataset.countdown
+).getTime();
 
     const remaining = endTime - Date.now();
 
     if (remaining <= 0) {
-
         timer.textContent = "SALE ENDED";
 
         const card = timer.closest(".product-card");
-
         const button = card?.querySelector(".add-cart-button");
 
         if (button) {
@@ -1015,7 +909,6 @@ document.querySelectorAll("[data-countdown]").forEach(timer => {
 
     timer.textContent =
         `Ends in: ${days}d ${hours}h ${minutes}m ${seconds}s`;
-
 });
 
 }
@@ -1025,11 +918,10 @@ document.querySelectorAll("[data-countdown]").forEach(timer => {
 // ==========================================
 
 async function loadSeasonalSales() {
-
 if (!seasonalSaleProducts) return;
 
 seasonalSaleProducts.innerHTML =
-    '<p class="loading-message">Loading seasonal sales...</p>';
+    '<p class="empty-message">Loading seasonal sales...</p>';
 
 const { data, error } = await db
     .from("products")
@@ -1038,7 +930,6 @@ const { data, error } = await db
     .eq("seasonal_is_active", true);
 
 if (error) {
-
     console.error("Seasonal sales error:", error);
 
     seasonalSaleProducts.innerHTML =
@@ -1050,7 +941,6 @@ if (error) {
 const now = new Date();
 
 allSeasonalSales = (data || []).filter(product => {
-
     const start = product.seasonal_start_date
         ? new Date(product.seasonal_start_date)
         : null;
@@ -1077,7 +967,6 @@ allSeasonalSales = (data || []).filter(product => {
         price > 0 &&
         price < Number(product.price)
     );
-
 });
 
 displaySeasonalSales();
@@ -1089,17 +978,13 @@ displaySeasonalSales();
 // ==========================================
 
 function createSeasonalProductCard(product) {
-
 const card = document.createElement("div");
 
 card.className = "product-card seasonal-product-card";
 
 const image = getProductImage(product);
-
 const price = Number(product.seasonal_sale_price);
-
 const oldPrice = Number(product.price);
-
 const stock = getProductStock(product);
 
 const seasonalQuantity =
@@ -1116,7 +1001,6 @@ const seasonalRemaining = Math.max(
 const available = stock > 0 && seasonalRemaining > 0;
 
 card.innerHTML = `
-
     <div class="seasonal-label">SEASONAL SALE</div>
 
     <img
@@ -1137,7 +1021,7 @@ card.innerHTML = `
             product.seasonal_sale_description
             ? `<p class="seasonal-description">
                 ${escapeHTML(product.seasonal_sale_description)}
-               </p>`
+            </p>`
             : ""
         }
 
@@ -1151,18 +1035,14 @@ card.innerHTML = `
                 oldPrice > price
                 ? `<span class="product-old-price">
                     ${formatPrice(oldPrice)}
-                   </span>`
+                </span>`
                 : ""
             }
 
         </div>
 
         <p class="product-stock">
-            ${
-                available
-                ? `${stock} available`
-                : "Out of stock"
-            }
+            ${available ? `${stock} available` : "Out of stock"}
         </p>
 
         <p class="seasonal-quantity">
@@ -1200,11 +1080,9 @@ card.querySelector("h3").addEventListener(
 const button = card.querySelector(".add-cart-button");
 
 if (button && available) {
-
     button.addEventListener("click", () => {
         addToCart(product, price);
     });
-
 }
 
 return card;
@@ -1216,13 +1094,11 @@ return card;
 // ==========================================
 
 function displaySeasonalSales() {
-
 if (!seasonalSaleProducts) return;
 
 seasonalSaleProducts.innerHTML = "";
 
 if (allSeasonalSales.length === 0) {
-
     seasonalSaleProducts.innerHTML =
         '<p class="empty-message">No active Seasonal Sales at the moment.</p>';
 
@@ -1230,11 +1106,9 @@ if (allSeasonalSales.length === 0) {
 }
 
 allSeasonalSales.forEach(product => {
-
     seasonalSaleProducts.appendChild(
         createSeasonalProductCard(product)
     );
-
 });
 
 updateSeasonalCountdowns();
@@ -1246,12 +1120,10 @@ updateSeasonalCountdowns();
 // ==========================================
 
 function updateSeasonalCountdowns() {
-
 document.querySelectorAll(
-    "[data-seasonal-countdown]"
+"[data-seasonal-countdown]"
 ).forEach(timer => {
-
-    const endValue = timer.dataset.seasonalCountdown;
+const endValue = timer.dataset.seasonalCountdown;
 
     if (!endValue) {
         timer.textContent = "";
@@ -1259,15 +1131,12 @@ document.querySelectorAll(
     }
 
     const endTime = new Date(endValue).getTime();
-
     const remaining = endTime - Date.now();
 
     if (remaining <= 0) {
-
         timer.textContent = "SEASONAL SALE ENDED";
 
         const card = timer.closest(".product-card");
-
         const button = card?.querySelector(".add-cart-button");
 
         if (button) {
@@ -1296,7 +1165,6 @@ document.querySelectorAll(
 
     timer.textContent =
         `Ends in: ${days}d ${hours}h ${minutes}m ${seconds}s`;
-
 });
 
 }
@@ -1306,23 +1174,16 @@ document.querySelectorAll(
 // ==========================================
 
 async function initialiseStore() {
-
 updateCartCount();
 
 setupSearchStyles();
-
 setupSearch();
-
 setupCategories();
-
 updateCategoryAppearance();
 
 await loadCategories();
-
 await loadProducts();
-
 await loadFlashSales();
-
 await loadSeasonalSales();
 
 }
@@ -1332,15 +1193,18 @@ await loadSeasonalSales();
 // ==========================================
 
 document.addEventListener("DOMContentLoaded", () => {
+initialiseStore().catch(error => {
+console.error("Store initialisation error:", error);
 
-initialiseStore();
+    if (productGrid) {
+        productGrid.innerHTML =
+            '<p class="empty-message">Something went wrong loading the store. Please refresh.</p>';
+    }
+});
 
 setInterval(() => {
-
     updateFlashCountdowns();
-
     updateSeasonalCountdowns();
-
 }, 1000);
 
 });
