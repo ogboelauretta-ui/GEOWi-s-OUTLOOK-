@@ -38,10 +38,12 @@ return "₦" + Number(amount || 0).toLocaleString("en-NG");
 function formatDate(date) {
 if (!date) return "Not available";
 
-return new Date(date).toLocaleDateString("en-NG", {
+return new Date(date).toLocaleString("en-NG", {
     day: "numeric",
     month: "short",
-    year: "numeric"
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
 });
 
 }
@@ -60,6 +62,24 @@ element.style.color = success ? "green" : "#FF0000";
 
 }
 
+function getStatusLabel(status) {
+const labels = {
+pending_confirmation: "Pending Confirmation",
+payment_confirmed: "Payment Confirmed",
+processing: "Processing",
+confirmed: "Confirmed",
+out_for_delivery: "Out for Delivery",
+delivered: "Delivered",
+completed: "Completed",
+cancelled: "Cancelled"
+};
+
+const key = String(status || "").toLowerCase();
+
+return labels[key] || key.replace(/_/g, " ");
+
+}
+
 // ==========================================
 // AUTHENTICATION
 // ==========================================
@@ -73,6 +93,7 @@ if (error || !data.user) {
 }
 
 currentUser = data.user;
+
 return true;
 
 }
@@ -131,34 +152,49 @@ const name = customerProfile.full_name;
 const phone = customerProfile.phone;
 const email = customerProfile.email;
 
-document.getElementById("customerName").textContent =
-    firstName(name);
+const customerName = document.getElementById("customerName");
+const profileName = document.getElementById("profileName");
+const profileEmail = document.getElementById("profileEmail");
+const profilePhone = document.getElementById("profilePhone");
+const editName = document.getElementById("editName");
+const editPhone = document.getElementById("editPhone");
 
-document.getElementById("profileName").textContent = name;
+if (customerName) customerName.textContent = firstName(name);
+if (profileName) profileName.textContent = name;
+if (profileEmail) profileEmail.textContent = email;
 
-document.getElementById("profileEmail").textContent = email;
+if (profilePhone) {
+    profilePhone.textContent = phone || "Not provided";
+}
 
-document.getElementById("profilePhone").textContent =
-    phone || "Not provided";
-
-document.getElementById("editName").value = name;
-
-document.getElementById("editPhone").value = phone;
+if (editName) editName.value = name;
+if (editPhone) editPhone.value = phone || "";
 
 }
 
 // ==========================================
-// LOAD ORDERS
+// LOAD ORDERS AND ORDER ITEMS
 // ==========================================
 
 async function loadOrders() {
 const recent = document.getElementById("recentOrders");
 const all = document.getElementById("allOrders");
 
+if (recent) {
+    recent.innerHTML = '<div class="empty">Loading your orders...</div>';
+}
+
+if (all) {
+    all.innerHTML = '<div class="empty">Loading your orders...</div>';
+}
+
 try {
     const { data, error } = await supabaseClient
         .from("orders")
-        .select("*")
+        .select(`
+            *,
+            order_items (*)
+        `)
         .eq("customer_id", currentUser.id)
         .order("created_at", { ascending: false });
 
@@ -166,25 +202,38 @@ try {
 
     customerOrders = data || [];
 
+    console.log("Customer orders:", customerOrders);
+
     displayStatistics();
     displayOrders();
+    displayDeliveryDetails();
 
     if (!customerOrders.length) {
-        recent.innerHTML = '<div class="empty">You have not placed any orders yet.</div>';
-        all.innerHTML = '<div class="empty">You have not placed any orders yet.</div>';
-    }
+        if (recent) {
+            recent.innerHTML =
+                '<div class="empty">You have not placed any orders yet.</div>';
+        }
 
-    displayDeliveryDetails();
+        if (all) {
+            all.innerHTML =
+                '<div class="empty">You have not placed any orders yet.</div>';
+        }
+    }
 
 } catch (error) {
     console.error("Orders error:", error);
 
-    recent.innerHTML =
-        '<div class="empty">Unable to load orders: ' +
-        escapeHTML(error.message) + '</div>';
+    const message = escapeHTML(error.message);
 
-    all.innerHTML =
-        '<div class="empty">Unable to load orders.</div>';
+    if (recent) {
+        recent.innerHTML =
+            `<div class="empty">Unable to load orders: ${message}</div>`;
+    }
+
+    if (all) {
+        all.innerHTML =
+            '<div class="empty">Unable to load order details.</div>';
+    }
 }
 
 }
@@ -197,49 +246,162 @@ function displayStatistics() {
 const total = customerOrders.length;
 
 const pending = customerOrders.filter(order =>
-    ["pending", "confirmed", "processing", "shipped", "out_for_delivery"]
-    .includes(String(order.status || "").toLowerCase())
+    [
+        "pending",
+        "pending_confirmation",
+        "confirmed",
+        "payment_confirmed",
+        "processing",
+        "out_for_delivery"
+    ].includes(String(order.status || "").toLowerCase())
 ).length;
 
 const completed = customerOrders.filter(order =>
-    ["completed", "delivered"]
-    .includes(String(order.status || "").toLowerCase())
+    ["completed", "delivered"].includes(
+        String(order.status || "").toLowerCase()
+    )
 ).length;
 
-document.getElementById("totalOrders").textContent = total;
-document.getElementById("pendingOrders").textContent = pending;
-document.getElementById("completedOrders").textContent = completed;
+const totalElement = document.getElementById("totalOrders");
+const pendingElement = document.getElementById("pendingOrders");
+const completedElement = document.getElementById("completedOrders");
+
+if (totalElement) totalElement.textContent = total;
+if (pendingElement) pendingElement.textContent = pending;
+if (completedElement) completedElement.textContent = completed;
 
 }
 
 // ==========================================
-// ORDER DISPLAY
+// ORDER ITEMS DISPLAY
 // ==========================================
 
-function orderCard(order) {
+function displayOrderItems(items) {
+if (!items || !items.length) {
+return '<p class="empty">No product details available for this order.</p>';
+}
+
 return `
-<div class="order-card">
-<p><strong>Order Number:</strong>
-${escapeHTML(order.order_number || order.id)}
-</p>
+    <div class="order-items">
+        ${items.map(item => `
+            <div class="order-item">
 
-        <p><strong>Date:</strong>
-            ${formatDate(order.created_at)}
-        </p>
+                ${item.product_image ? `
+                    <img
+                        src="${escapeHTML(item.product_image)}"
+                        alt="${escapeHTML(item.product_name)}"
+                        class="order-item-image"
+                    >
+                ` : ""}
 
-        <p><strong>Total:</strong>
-            ${formatMoney(order.total_amount ?? order.subtotal)}
-        </p>
+                <div class="order-item-info">
+                    <strong>${escapeHTML(item.product_name || "Product")}</strong>
 
-        <p><strong>Status:</strong></p>
+                    <p>Quantity: ${Number(item.quantity || 0)}</p>
 
-        <span class="status">
-            ${escapeHTML(order.status || "Pending")}
-        </span>
+                    <p>Unit Price: ${formatMoney(item.unit_price)}</p>
+
+                    <p>Subtotal: ${formatMoney(item.line_total)}</p>
+                </div>
+
+            </div>
+        `).join("")}
     </div>
 `;
 
 }
+
+// ==========================================
+// ORDER CARD
+// ==========================================
+
+function orderCard(order) {
+const items = order.order_items || [];
+
+const status = getStatusLabel(order.status);
+
+return `
+    <div class="order-card">
+
+        <h3>Order ${escapeHTML(order.order_number || order.id)}</h3>
+
+        <p>
+            <strong>Date:</strong>
+            ${formatDate(order.created_at)}
+        </p>
+
+        <p>
+            <strong>Subtotal:</strong>
+            ${formatMoney(order.subtotal)}
+        </p>
+
+        <p>
+            <strong>Delivery Fee:</strong>
+            ${order.delivery_fee === null
+                ? "To be confirmed"
+                : formatMoney(order.delivery_fee)}
+        </p>
+
+        <p>
+            <strong>Total:</strong>
+            ${formatMoney(order.total_amount)}
+        </p>
+
+        <p><strong>Payment / Order Status:</strong></p>
+
+        <span class="status">
+            ${escapeHTML(status)}
+        </span>
+
+        <h4>Products Ordered</h4>
+
+        ${displayOrderItems(items)}
+
+        <h4>Delivery Information</h4>
+
+        <p><strong>Recipient:</strong>
+            ${escapeHTML(order.customer_name || "Not provided")}
+        </p>
+
+        <p><strong>Phone:</strong>
+            ${escapeHTML(order.customer_phone || "Not provided")}
+        </p>
+
+        <p><strong>Address:</strong>
+            ${escapeHTML(order.delivery_address || "Not provided")}
+        </p>
+
+        <p><strong>Area:</strong>
+            ${escapeHTML(order.delivery_area || "Not provided")}
+        </p>
+
+        <p><strong>City:</strong>
+            ${escapeHTML(order.delivery_city || "Not provided")}
+        </p>
+
+        <p><strong>State:</strong>
+            ${escapeHTML(order.delivery_state || "Not provided")}
+        </p>
+
+        <p><strong>Landmark:</strong>
+            ${escapeHTML(order.delivery_landmark || "Not provided")}
+        </p>
+
+        ${order.payment_confirmed_at ? `
+            <p>
+                <strong>Payment Confirmed:</strong>
+                ${formatDate(order.payment_confirmed_at)}
+            </p>
+        ` : ""}
+
+    </div>
+`;
+
+}
+
+// ==========================================
+// DISPLAY ORDERS
+// ==========================================
 
 function displayOrders() {
 const recent = document.getElementById("recentOrders");
@@ -247,14 +409,18 @@ const all = document.getElementById("allOrders");
 
 if (!customerOrders.length) return;
 
-recent.innerHTML = customerOrders
-    .slice(0, 3)
-    .map(orderCard)
-    .join("");
+if (recent) {
+    recent.innerHTML = customerOrders
+        .slice(0, 3)
+        .map(orderCard)
+        .join("");
+}
 
-all.innerHTML = customerOrders
-    .map(orderCard)
-    .join("");
+if (all) {
+    all.innerHTML = customerOrders
+        .map(orderCard)
+        .join("");
+}
 
 }
 
@@ -265,6 +431,8 @@ all.innerHTML = customerOrders
 function displayDeliveryDetails() {
 const container = document.getElementById("deliveryDetails");
 
+if (!container) return;
+
 if (!customerOrders.length) {
     container.innerHTML =
         '<div class="empty">Your delivery details will appear here after your first order.</div>';
@@ -274,13 +442,15 @@ if (!customerOrders.length) {
 const order = customerOrders[0];
 
 const details = [
+    ["Order Number", order.order_number],
     ["Recipient Name", order.customer_name],
     ["Phone Number", order.customer_phone],
     ["State", order.delivery_state],
     ["City / Town", order.delivery_city],
     ["Area / Street", order.delivery_area],
     ["Address", order.delivery_address],
-    ["Landmark", order.delivery_landmark]
+    ["Landmark", order.delivery_landmark],
+    ["Current Status", getStatusLabel(order.status)]
 ];
 
 container.innerHTML = details.map(item => `
@@ -299,12 +469,18 @@ container.innerHTML = details.map(item => `
 async function trackOrder(orderNumber) {
 const result = document.getElementById("trackingResult");
 
-result.innerHTML = '<div class="empty">Checking order...</div>';
+if (!result) return;
+
+result.innerHTML =
+    '<div class="empty">Checking your order...</div>';
 
 try {
     const { data, error } = await supabaseClient
         .from("orders")
-        .select("*")
+        .select(`
+            *,
+            order_items (*)
+        `)
         .eq("order_number", orderNumber)
         .eq("customer_id", currentUser.id)
         .maybeSingle();
@@ -323,79 +499,96 @@ try {
     console.error("Tracking error:", error);
 
     result.innerHTML =
-        '<div class="empty">Unable to track order: ' +
-        escapeHTML(error.message) + '</div>';
+        `<div class="empty">Unable to track order: ${escapeHTML(error.message)}</div>`;
 }
 
 }
 
-document.getElementById("trackOrderForm").addEventListener("submit", async function(event) {
+// ==========================================
+// TRACKING FORM
+// ==========================================
+
+const trackingForm = document.getElementById("trackOrderForm");
+
+if (trackingForm) {
+trackingForm.addEventListener("submit", async function(event) {
 event.preventDefault();
 
-const number = document.getElementById("trackingOrderNumber").value.trim();
+    const number = document
+        .getElementById("trackingOrderNumber")
+        ?.value.trim();
 
-if (!number) {
-    showMessage("trackingMessage", "Enter your order number.");
-    return;
-}
+    if (!number) {
+        showMessage("trackingMessage", "Enter your order number.");
+        return;
+    }
 
-await trackOrder(number);
-
+    await trackOrder(number);
 });
+
+}
 
 // ==========================================
 // UPDATE PROFILE
 // ==========================================
 
-document.getElementById("profileForm").addEventListener("submit", async function(event) {
+const profileForm = document.getElementById("profileForm");
+
+if (profileForm) {
+profileForm.addEventListener("submit", async function(event) {
 event.preventDefault();
 
-const fullName = document.getElementById("editName").value.trim();
-const phone = document.getElementById("editPhone").value.trim();
+    const fullName = document.getElementById("editName").value.trim();
+    const phone = document.getElementById("editPhone").value.trim();
 
-if (!fullName || !phone) {
-    showMessage("profileMessage", "Please complete all fields.");
-    return;
-}
+    if (!fullName || !phone) {
+        showMessage("profileMessage", "Please complete all fields.");
+        return;
+    }
 
-showMessage("profileMessage", "Saving...", true);
+    showMessage("profileMessage", "Saving...", true);
 
-try {
-    const { error } = await supabaseClient
-        .from("profiles")
-        .upsert({
-            id: currentUser.id,
-            full_name: fullName,
-            phone: phone
-        }, {
-            onConflict: "id"
+    try {
+        const { error } = await supabaseClient
+            .from("profiles")
+            .upsert({
+                id: currentUser.id,
+                full_name: fullName,
+                phone: phone
+            }, {
+                onConflict: "id"
+            });
+
+        if (error) throw error;
+
+        const { error: authError } = await supabaseClient.auth.updateUser({
+            data: {
+                full_name: fullName,
+                name: fullName,
+                phone: phone
+            }
         });
 
-    if (error) throw error;
+        if (authError) throw authError;
 
-    const { error: authError } = await supabaseClient.auth.updateUser({
-        data: {
-            full_name: fullName,
-            name: fullName,
-            phone: phone
-        }
-    });
+        customerProfile.full_name = fullName;
+        customerProfile.phone = phone;
 
-    if (authError) throw authError;
+        displayProfile();
 
-    customerProfile.full_name = fullName;
-    customerProfile.phone = phone;
+        showMessage(
+            "profileMessage",
+            "Profile updated successfully.",
+            true
+        );
 
-    displayProfile();
-
-    showMessage("profileMessage", "Profile updated successfully.", true);
-
-} catch (error) {
-    console.error("Update error:", error);
-    showMessage("profileMessage", error.message);
-}
-
+    } catch (error) {
+        console.error("Update error:", error);
+        showMessage("profileMessage", error.message);
+    }
 });
+
+}
 
 // ==========================================
 // NAVIGATION
@@ -411,7 +604,11 @@ section.classList.remove("active");
         item.classList.remove("active");
     });
 
-    document.getElementById(this.dataset.section).classList.add("active");
+    const target = document.getElementById(this.dataset.section);
+
+    if (target) {
+        target.classList.add("active");
+    }
 
     this.classList.add("active");
 });
@@ -422,7 +619,7 @@ section.classList.remove("active");
 // SHOPPING
 // ==========================================
 
-document.getElementById("shopBtn").addEventListener("click", function() {
+document.getElementById("shopBtn")?.addEventListener("click", function() {
 window.location.href = "../index.html";
 });
 
@@ -430,7 +627,7 @@ window.location.href = "../index.html";
 // LOGOUT
 // ==========================================
 
-document.getElementById("logoutBtn").addEventListener("click", async function() {
+document.getElementById("logoutBtn")?.addEventListener("click", async function() {
 const { error } = await supabaseClient.auth.signOut();
 
 if (error) {
@@ -459,10 +656,17 @@ const loggedIn = await checkLogin();
 } catch (error) {
     console.error("Dashboard error:", error);
 
-    document.getElementById("customerName").textContent = "Unable to load";
-    document.getElementById("recentOrders").innerHTML =
-        '<div class="empty">Dashboard error: ' +
-        escapeHTML(error.message) + '</div>';
+    const customerName = document.getElementById("customerName");
+    const recentOrders = document.getElementById("recentOrders");
+
+    if (customerName) {
+        customerName.textContent = "Unable to load";
+    }
+
+    if (recentOrders) {
+        recentOrders.innerHTML =
+            `<div class="empty">Dashboard error: ${escapeHTML(error.message)}</div>`;
+    }
 }
 
 }
