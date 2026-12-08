@@ -179,6 +179,7 @@ button {
     color:var(--muted);
     margin-top:10px;
     font-size:13px;
+    line-height:1.7;
 }
 
 .search-area {
@@ -382,8 +383,10 @@ button {
 
 .flash-heading p {
     color:#ccc;
-    margin-top:8px;
+    margin:8px auto 0;
     font-size:13px;
+    line-height:1.7;
+    max-width:600px;
 }
 
 .flash-timer {
@@ -410,8 +413,10 @@ button {
 
 .seasonal-heading p {
     color:#ccc;
-    margin-top:8px;
+    margin:8px auto 0;
     font-size:13px;
+    line-height:1.7;
+    max-width:600px;
 }
 
 .seasonal-timer {
@@ -425,18 +430,6 @@ button {
     text-align:center;
     padding:30px;
     grid-column:1/-1;
-}
-
-.about-section {
-    background:#101010;
-    text-align:center;
-}
-
-.about-section p {
-    max-width:650px;
-    margin:15px auto 0;
-    line-height:1.8;
-    color:#bbb;
 }
 
 .footer {
@@ -569,6 +562,7 @@ button {
 
 <div class="header-actions">
     <a href="login.html">Login</a>
+
     <a href="cart.html" class="cart-link">
         🛒 Cart <span id="cartCount">0</span>
     </a>
@@ -580,8 +574,6 @@ button {
     <a href="#categories">Categories</a>
     <a href="#flash-sales">Flash Sales</a>
     <a href="#seasonal-sales">Seasonal Sales</a>
-    <a href="#about">About</a>
-    <a href="dashboard.html">My Account</a>
 </nav><!-- HERO --><section class="hero"><div class="hero-content">
 
     <h1>GEOWi'S <span>OUTLOOK</span></h1>
@@ -600,8 +592,15 @@ button {
 </div>
 
 </section><!-- CATEGORIES --><section class="section" id="categories"><div class="section-heading">
+
     <h2>Shop By Category</h2>
-    <p>Find your style. Find your favourite.</p>
+
+    <p>
+        Explore a collection of carefully selected accessories,
+        jewellery, fragrances and everyday essentials.
+        Find something that matches your style and personality.
+    </p>
+
 </div>
 
 <div class="category-grid">
@@ -663,26 +662,51 @@ button {
 </div>
 
 </section><!-- FLASH SALES --><section class="section flash-section" id="flash-sales"><div class="flash-heading">
+
     <h2>FLASH SALES</h2>
-    <p>Limited-time deals. Shop before they end!</p>
+
+    <p>
+        Don't miss out on limited-time deals.
+        Discover selected products at special prices
+        and shop while the offers last.
+    </p>
+
 </div>
 
 <div class="product-grid" id="flashSaleProducts">
+
     <p class="empty-message">Loading flash sales...</p>
+
 </div>
 
 </section><!-- SEASONAL SALES --><section class="section seasonal-section" id="seasonal-sales"><div class="seasonal-heading">
+
     <h2>SEASONAL SALES</h2>
-    <p>Special seasonal offers at amazing prices!</p>
+
+    <p>
+        Celebrate every season with special offers
+        on selected products. Explore seasonal deals
+        and enjoy great prices while they are available.
+    </p>
+
 </div>
 
 <div class="product-grid" id="seasonalSaleProducts">
+
     <p class="empty-message">Loading seasonal sales...</p>
+
 </div>
 
 </section><!-- SHOP --><section class="section" id="shop"><div class="section-heading">
+
     <h2>Our Products</h2>
-    <p>Explore the GEOWi'S OUTLOOK collection.</p>
+
+    <p>
+        Browse the GEOWi'S OUTLOOK collection.
+        Search for your favourites or select a category
+        to discover products that suit your taste.
+    </p>
+
 </div>
 
 <div class="search-area">
@@ -710,18 +734,10 @@ button {
 </div>
 
 <div class="product-grid" id="productGrid">
+
     <p class="empty-message">Loading products...</p>
-</div>
 
-</section><!-- ABOUT --><section class="section about-section" id="about"><div class="section-heading">
-    <h2>About GEOWi'S OUTLOOK</h2>
 </div>
-
-<p>
-    Welcome to GEOWi'S OUTLOOK, your destination for jewellery,
-    perfumes and stylish accessories. Discover products that
-    complement your personality and express your style.
-</p>
 
 </section><!-- FOOTER --><footer class="footer"><p>
     <strong>GEOWi'S OUTLOOK</strong>
@@ -735,7 +751,28 @@ button {
     © <span id="year"></span> GEOWi'S OUTLOOK. All rights reserved.
 </p>
 
-</footer><script src="app.js"></script><script>
+</footer><!-- TEMPORARY JAVASCRIPT ERROR DISPLAY --><div
+    id="debugError"
+    style="display:none;background:#600;color:white;padding:15px;margin:10px;font-size:13px;word-break:break-word;">
+</div><script>
+window.addEventListener("error", function(event) {
+    const box = document.getElementById("debugError");
+
+    if (box) {
+        box.style.display = "block";
+        box.textContent = "JAVASCRIPT ERROR: " + event.message;
+    }
+});
+
+window.addEventListener("unhandledrejection", function(event) {
+    const box = document.getElementById("debugError");
+
+    if (box) {
+        box.style.display = "block";
+        box.textContent = "PROMISE ERROR: " + event.reason;
+    }
+});
+</script><script src="app.js?v=20261208-3"></script><script>
 document.getElementById("year").textContent =
     new Date().getFullYear();
 </script></body>
