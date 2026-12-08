@@ -1,1369 +1,847 @@
-// ==========================================
+// ======================================
 // GEOWi'S OUTLOOK
-// STOREFRONT APP.JS
-// ==========================================
+// STOREFRONT JAVASCRIPT
+// ======================================
 
 const db = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_PUBLISHABLE_KEY
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
 );
-
-const CART_KEY = "geowis_cart";
 
 let allProducts = [];
 let allCategories = [];
 let allFlashSales = [];
-let allSeasonalSales = [];
+let activeCategory = "all";
 
-let activeCategory = null;
-let searchTerm = "";
-
-let toastTimer;
-
-// ==========================================
-// ELEMENTS
-// ==========================================
-
-const productGrid = document.getElementById("productGrid");
-const flashSaleProducts = document.getElementById("flashSaleProducts");
-const seasonalSaleProducts = document.getElementById("seasonalSaleProducts");
-const searchInput = document.getElementById("searchInput");
-const searchButton = document.getElementById("searchButton");
-
-// ==========================================
-// HELPERS
-// ==========================================
-
-function formatPrice(amount) {
-return "₦" + Number(amount || 0).toLocaleString("en-NG");
-}
-
-function getCart() {
-try {
-return JSON.parse(localStorage.getItem(CART_KEY)) || [];
-} catch {
-return [];
-}
-}
-
-function saveCart(cart) {
-localStorage.setItem(CART_KEY, JSON.stringify(cart));
-updateCartCount();
-}
-
-function updateCartCount() {
-const cart = getCart();
-
-const count = cart.reduce(
-    (total, item) => total + Number(item.quantity || 0),
-    0
+let cart = JSON.parse(
+    localStorage.getItem("geowis_cart") || "[]"
 );
 
-const element = document.getElementById("cartCount");
+// ======================================
+// GENERAL FUNCTIONS
+// ======================================
 
-if (element) {
-    element.textContent = count;
+function $(id) {
+    return document.getElementById(id);
 }
 
+function formatPrice(price) {
+    return "₦" + Number(price || 0).toLocaleString("en-NG");
 }
 
-// ==========================================
-// ADDED TO CART NOTIFICATION
-// ==========================================
-
-function showToast(message) {
-
-let toast = document.getElementById("geowisToast");
-
-if (!toast) {
-    toast = document.createElement("div");
-    toast.id = "geowisToast";
-    document.body.appendChild(toast);
+// CORRECTED HTML ESCAPING FUNCTION
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[c]);
 }
 
-toast.textContent = message;
+function showNotification(message) {
+    const box = $("notification");
 
-toast.classList.remove("show");
+    if (!box) return;
 
-void toast.offsetWidth;
+    box.textContent = message;
+    box.hidden = false;
 
-toast.classList.add("show");
-
-clearTimeout(toastTimer);
-
-toastTimer = setTimeout(() => {
-    toast.classList.remove("show");
-}, 2000);
-
+    setTimeout(() => {
+        box.hidden = true;
+    }, 2500);
 }
-
-// ==========================================
-// PRODUCT HELPERS
-// ==========================================
 
 function getProductImage(product) {
-return product.image_url ||
-product.image ||
-"https://placehold.co/500x500?text=GEOWi%27S+OUTLOOK";
+    if (product.image_url) {
+        return product.image_url;
+    }
+
+    return "https://placehold.co/600x600/f5f2ed/777?text=GEOWi";
 }
 
-function getProductStock(product) {
-
-if (
-    product.stock === null ||
-    product.stock === undefined
-) {
-    console.error("Product has no stock value:", product);
-    return 0;
+function getStock(product) {
+    return Number(product.stock || 0);
 }
 
-const stock = Number(product.stock);
+// ======================================
+// PRODUCT CARD STYLING
+// ======================================
 
-return Number.isFinite(stock) && stock >= 0
-    ? stock
-    : 0;
+const productStyles = document.createElement("style");
 
+productStyles.textContent = `
+.product-card {
+    background: #fff;
+    border: 1px solid #eeeeee;
+    border-radius: 7px;
+    overflow: hidden;
+    min-width: 0;
+    transition: .25s;
 }
 
-function getCategoryName(product) {
-
-if (product.category && typeof product.category === "string") {
-    return product.category;
+.product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 5px 20px rgba(0,0,0,.08);
 }
 
-if (product.category && product.category.name) {
-    return product.category.name;
+.product-image {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #f7f7f7;
+    overflow: hidden;
 }
 
-const category = allCategories.find(
-    item => String(item.id) === String(product.category_id)
-);
-
-return category ? category.name : "Others";
-
+.product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
 
-function escapeHTML(value) {
-return String(value ?? "").replace(/[&<>"']/g, character => ({
-"&": "&",
-"<": "<",
-">": ">",
-'"': """,
-"'": "'"
-})[character]);
+.product-info {
+    padding: 13px;
 }
 
-// ==========================================
+.product-info h3 {
+    font-size: 14px;
+    margin-bottom: 10px;
+    color: #000;
+    line-height: 1.4;
+}
+
+.product-price {
+    font-size: 16px;
+    font-weight: bold;
+    color: #ff0000;
+    margin-bottom: 9px;
+}
+
+.product-old-price {
+    font-size: 12px;
+    color: #888;
+    text-decoration: line-through;
+    margin-left: 5px;
+    font-weight: normal;
+}
+
+.product-stock {
+    font-size: 11px;
+    color: #777;
+    margin-bottom: 12px;
+}
+
+.add-cart-btn {
+    width: 100%;
+    padding: 12px 8px;
+    background: #000;
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.add-cart-btn:hover {
+    background: #ff0000;
+}
+
+.add-cart-btn:disabled {
+    background: #999;
+    cursor: not-allowed;
+}
+
+.sale-label {
+    display: inline-block;
+    background: #ff0000;
+    color: #fff;
+    padding: 5px 8px;
+    font-size: 10px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+`;
+
+document.head.appendChild(productStyles);
+
+// ======================================
 // LOAD CATEGORIES
-// ==========================================
+// ======================================
 
 async function loadCategories() {
+    const { data, error } = await db
+        .from("categories")
+        .select("id,name");
 
-const { data, error } = await db
-    .from("categories")
-    .select("id,name");
+    if (error) {
+        console.error("Category loading error:", error.message);
+        return;
+    }
 
-if (error) {
-    console.error("Categories error:", error);
-    return;
+    allCategories = data || [];
 }
 
-allCategories = data || [];
+// ======================================
+// GET CATEGORY NAME
+// ======================================
 
+function getCategoryName(product) {
+    const category = allCategories.find(
+        item => String(item.id) === String(product.category_id)
+    );
+
+    return category ? category.name : "";
 }
 
-// ==========================================
+// ======================================
 // LOAD PRODUCTS
-// ==========================================
+// ======================================
 
 async function loadProducts() {
+    const grid = $("productGrid");
 
-if (!productGrid) return;
+    if (grid) {
+        grid.innerHTML = `
+            <p class="loading-message">Loading products...</p>
+        `;
+    }
 
-productGrid.innerHTML =
-    '<p class="loading-message">Loading products...</p>';
+    const { data, error } = await db
+        .from("products")
+        .select("*")
+        .eq("is_active", true)
+        .order("created_at", { ascending: false });
 
-const { data, error } = await db
-    .from("products")
-    .select("*")
-    .eq("is_active", true)
-    .order("created_at", { ascending: false });
+    if (error) {
+        console.error("Product loading error:", error.message);
 
-if (error) {
-
-    console.error("Products error:", error);
-
-    productGrid.innerHTML =
-        '<p class="empty-message">Unable to load products. Please try again.</p>';
-
-    return;
-}
-
-allProducts = data || [];
-
-console.log(
-    "Products loaded with admin stock quantities:",
-    allProducts
-);
-
-displayProducts();
-displayFlashSales();
-displaySeasonalSales();
-
-}
-
-// ==========================================
-// PRODUCT CARD
-// ==========================================
-
-function createProductCard(product, sale = null) {
-
-const card = document.createElement("div");
-
-card.className = "product-card";
-
-const image = getProductImage(product);
-
-const price = sale
-    ? Number(sale.sale_price)
-    : Number(product.price);
-
-const oldPrice = sale
-    ? Number(sale.original_price)
-    : Number(product.compare_at_price || 0);
-
-const stock = getProductStock(product);
-
-const available = stock > 0;
-
-card.innerHTML = `
-
-    ${sale ? '<div class="flash-label">FLASH SALE</div>' : ""}
-
-    <img
-        src="${escapeHTML(image)}"
-        alt="${escapeHTML(product.name)}"
-        class="product-image"
-    >
-
-    <div class="product-card-content">
-
-        <h3>${escapeHTML(product.name)}</h3>
-
-        <div class="product-price">
-
-            <span class="${sale ? "sale-price" : ""}">
-                ${formatPrice(price)}
-            </span>
-
-            ${
-                oldPrice > price
-                ? `<span class="product-old-price">
-                    ${formatPrice(oldPrice)}
-                   </span>`
-                : ""
-            }
-
-        </div>
-
-        <p class="product-stock">
-            ${
-                available
-                ? `${stock} available`
-                : "Out of stock"
-            }
-        </p>
-
-        ${
-            sale
-            ? `<p class="flash-countdown"
-                data-countdown="${escapeHTML(sale.end_at)}">
-                Calculating time...
-               </p>`
-            : ""
+        if (grid) {
+            grid.innerHTML = `
+                <p class="loading-message">
+                    Unable to load products. Please refresh the page.
+                </p>
+            `;
         }
-
-        <button
-            class="add-cart-button"
-            type="button"
-            ${!available ? "disabled" : ""}
-        >
-            ${available ? "ADD TO CART" : "OUT OF STOCK"}
-        </button>
-
-    </div>
-`;
-
-card.querySelector(".product-image").addEventListener(
-    "click",
-    () => openProduct(product.id)
-);
-
-card.querySelector("h3").addEventListener(
-    "click",
-    () => openProduct(product.id)
-);
-
-const button = card.querySelector(".add-cart-button");
-
-if (button && available) {
-
-    button.addEventListener("click", () => {
-        addToCart(product, price);
-    });
-
-}
-
-return card;
-
-}
-
-// ==========================================
-// SEASONAL PRODUCT CARD
-// ==========================================
-
-function createSeasonalProductCard(product) {
-
-const card = document.createElement("div");
-
-card.className = "product-card seasonal-product-card";
-
-const image = getProductImage(product);
-
-const price = Number(product.seasonal_sale_price);
-
-const oldPrice = Number(product.price);
-
-const stock = getProductStock(product);
-
-const seasonalQuantity =
-    Number(product.seasonal_sale_quantity || 0);
-
-const quantitySold =
-    Number(product.seasonal_quantity_sold || 0);
-
-const seasonalRemaining = Math.max(
-    0,
-    seasonalQuantity - quantitySold
-);
-
-const available = stock > 0 && seasonalRemaining > 0;
-
-const saleName =
-    product.seasonal_sale_name || "SEASONAL SALE";
-
-card.innerHTML = `
-
-    <div class="seasonal-label">SEASONAL SALE</div>
-
-    <img
-        src="${escapeHTML(image)}"
-        alt="${escapeHTML(product.name)}"
-        class="product-image"
-    >
-
-    <div class="product-card-content">
-
-        <h3>${escapeHTML(product.name)}</h3>
-
-        <p class="seasonal-sale-name">
-            ${escapeHTML(saleName)}
-        </p>
-
-        ${
-            product.seasonal_sale_description
-            ? `<p class="seasonal-description">
-                ${escapeHTML(product.seasonal_sale_description)}
-               </p>`
-            : ""
-        }
-
-        <div class="product-price">
-
-            <span class="sale-price">
-                ${formatPrice(price)}
-            </span>
-
-            ${
-                oldPrice > price
-                ? `<span class="product-old-price">
-                    ${formatPrice(oldPrice)}
-                   </span>`
-                : ""
-            }
-
-        </div>
-
-        <p class="product-stock">
-            ${
-                available
-                ? `${stock} available`
-                : "Out of stock"
-            }
-        </p>
-
-        <p class="seasonal-quantity">
-            ${seasonalRemaining} seasonal offer(s) remaining
-        </p>
-
-        <p
-            class="seasonal-countdown"
-            data-seasonal-countdown="${escapeHTML(product.seasonal_end_date)}"
-        >
-            Calculating time...
-        </p>
-
-        <button
-            class="add-cart-button"
-            type="button"
-            ${!available ? "disabled" : ""}
-        >
-            ${available ? "ADD TO CART" : "SOLD OUT"}
-        </button>
-
-    </div>
-`;
-
-card.querySelector(".product-image").addEventListener(
-    "click",
-    () => openProduct(product.id)
-);
-
-card.querySelector("h3").addEventListener(
-    "click",
-    () => openProduct(product.id)
-);
-
-const button = card.querySelector(".add-cart-button");
-
-if (button && available) {
-
-    button.addEventListener("click", () => {
-        addToCart(product, price);
-    });
-
-}
-
-return card;
-
-}
-
-// ==========================================
-// OPEN PRODUCT
-// ==========================================
-
-function openProduct(productId) {
-
-window.location.href =
-    `product.html?id=${encodeURIComponent(productId)}`;
-
-}
-
-// ==========================================
-// DISPLAY PRODUCTS
-// ==========================================
-
-function displayProducts() {
-
-if (!productGrid) return;
-
-productGrid.innerHTML = "";
-
-let filteredProducts = [...allProducts];
-
-if (activeCategory) {
-
-    filteredProducts = filteredProducts.filter(product => {
-
-        const productCategory =
-            getCategoryName(product).trim().toLowerCase();
-
-        return productCategory ===
-            activeCategory.trim().toLowerCase();
-
-    });
-
-}
-
-if (searchTerm) {
-
-    filteredProducts = filteredProducts.filter(product => {
-
-        const name =
-            String(product.name || "").toLowerCase();
-
-        const description =
-            String(product.description || "").toLowerCase();
-
-        const category =
-            getCategoryName(product).toLowerCase();
-
-        return (
-            name.includes(searchTerm) ||
-            description.includes(searchTerm) ||
-            category.includes(searchTerm)
-        );
-
-    });
-
-}
-
-if (filteredProducts.length === 0) {
-
-    productGrid.innerHTML =
-        '<p class="empty-message">No products found in this category.</p>';
-
-    return;
-}
-
-filteredProducts.forEach(product => {
-
-    productGrid.appendChild(
-        createProductCard(product)
-    );
-
-});
-
-}
-
-// ==========================================
-// CATEGORY FILTER
-// ==========================================
-
-function updateCategoryAppearance() {
-
-document.querySelectorAll(
-    ".filter-buttons button[data-category]"
-).forEach(button => {
-
-    const category = button.dataset.category;
-
-    const isActive = activeCategory
-        ? category.toLowerCase() === activeCategory.toLowerCase()
-        : category.toLowerCase() === "all";
-
-    button.classList.toggle("active", isActive);
-
-});
-
-document.querySelectorAll(
-    ".category-card[data-category]"
-).forEach(card => {
-
-    const category = card.dataset.category;
-
-    card.classList.toggle(
-        "active",
-        Boolean(
-            activeCategory &&
-            category.toLowerCase() === activeCategory.toLowerCase()
-        )
-    );
-
-});
-
-}
-
-function selectCategory(category) {
-
-if (!category || category.toLowerCase() === "all") {
-
-    activeCategory = null;
-
-} else {
-
-    activeCategory = category.trim();
-
-}
-
-searchTerm = "";
-
-if (searchInput) {
-    searchInput.value = "";
-}
-
-hideSearchSuggestions();
-
-updateCategoryAppearance();
-
-displayProducts();
-
-document.getElementById("shop")?.scrollIntoView({
-    behavior: "smooth"
-});
-
-}
-
-function setupCategories() {
-
-document.querySelectorAll(
-    ".category-card[data-category]"
-).forEach(card => {
-
-    card.addEventListener("click", () => {
-
-        selectCategory(card.dataset.category);
-
-    });
-
-});
-
-document.querySelectorAll(
-    ".filter-buttons button[data-category]"
-).forEach(button => {
-
-    button.addEventListener("click", () => {
-
-        selectCategory(button.dataset.category);
-
-    });
-
-});
-
-}
-
-// ==========================================
-// ADD TO CART
-// ==========================================
-
-function addToCart(product, price = product.price) {
-
-const cart = getCart();
-
-const stock = getProductStock(product);
-
-const existingItem = cart.find(
-    item => String(item.id) === String(product.id)
-);
-
-if (existingItem) {
-
-    if (Number(existingItem.quantity) >= stock) {
-
-        showToast("You have reached the available stock quantity.");
 
         return;
     }
 
-    existingItem.quantity =
-        Number(existingItem.quantity) + 1;
+    allProducts = data || [];
 
-    existingItem.price = Number(price);
+    displayProducts(allProducts);
+}
 
-    existingItem.stock = stock;
+// ======================================
+// DISPLAY PRODUCTS
+// ======================================
 
-} else {
+function displayProducts(products) {
+    const grid = $("productGrid");
+    const empty = $("noProducts");
+
+    if (!grid) return;
+
+    grid.innerHTML = "";
+
+    if (!products.length) {
+        if (empty) {
+            empty.hidden = false;
+            empty.textContent =
+                "No products available in this collection yet.";
+        }
+
+        return;
+    }
+
+    if (empty) empty.hidden = true;
+
+    products.forEach(product => {
+        const stock = getStock(product);
+
+        const card = document.createElement("div");
+        card.className = "product-card";
+
+        const oldPrice = Number(product.compare_at_price || 0);
+
+        card.innerHTML = `
+            <div class="product-image">
+                <img
+                    src="${escapeHTML(getProductImage(product))}"
+                    alt="${escapeHTML(product.name)}"
+                    loading="lazy"
+                >
+            </div>
+
+            <div class="product-info">
+
+                ${oldPrice > Number(product.price) ? `
+                    <span class="sale-label">SPECIAL PRICE</span>
+                ` : ""}
+
+                <h3>${escapeHTML(product.name)}</h3>
+
+                <div class="product-price">
+                    ${formatPrice(product.price)}
+
+                    ${oldPrice > Number(product.price) ? `
+                        <span class="product-old-price">
+                            ${formatPrice(oldPrice)}
+                        </span>
+                    ` : ""}
+                </div>
+
+                <p class="product-stock">
+                    ${stock > 0 ? "In Stock" : "Out of Stock"}
+                </p>
+
+                <button
+                    class="add-cart-btn"
+                    ${stock <= 0 ? "disabled" : ""}
+                >
+                    ${stock > 0 ? "ADD TO CART" : "OUT OF STOCK"}
+                </button>
+
+            </div>
+        `;
+
+        card.querySelector("img").onerror = function() {
+            this.src =
+                "https://placehold.co/600x600/f5f2ed/777?text=GEOWi";
+        };
+
+        card.querySelector("button").onclick = () => {
+            addToCart(product);
+        };
+
+        grid.appendChild(card);
+    });
+}
+
+// ======================================
+// CATEGORY FILTERING
+// ======================================
+
+function filterCategory(category) {
+    activeCategory = category.toLowerCase();
+
+    document.querySelectorAll("[data-category]").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.category.toLowerCase() === activeCategory
+        );
+    });
+
+    if (activeCategory === "all") {
+        displayProducts(allProducts);
+        return;
+    }
+
+    const filtered = allProducts.filter(product =>
+        getCategoryName(product).toLowerCase() === activeCategory
+    );
+
+    displayProducts(filtered);
+}
+
+const categoryList = $("categoryList");
+
+if (categoryList) {
+    categoryList.addEventListener("click", event => {
+        const button = event.target.closest("[data-category]");
+
+        if (!button) return;
+
+        filterCategory(button.dataset.category);
+
+        $("products")?.scrollIntoView({
+            behavior: "smooth"
+        });
+    });
+}
+
+// Also support category buttons outside categoryList
+document.querySelectorAll(
+    '[data-category]:not(#categoryList)'
+).forEach(button => {
+    button.addEventListener("click", event => {
+        event.preventDefault();
+
+        filterCategory(button.dataset.category);
+
+        $("products")?.scrollIntoView({
+            behavior: "smooth"
+        });
+    });
+});
+
+// ======================================
+// SEARCH
+// ======================================
+
+function searchProducts() {
+    const input = $("searchInput");
+
+    if (!input) return;
+
+    const search = input.value.trim().toLowerCase();
+
+    const filtered = allProducts.filter(product => {
+        const name = (product.name || "").toLowerCase();
+        const description = (product.description || "").toLowerCase();
+        const category = getCategoryName(product).toLowerCase();
+
+        const matchesSearch =
+            name.includes(search) ||
+            description.includes(search) ||
+            category.includes(search);
+
+        const matchesCategory =
+            activeCategory === "all" ||
+            category === activeCategory;
+
+        return matchesSearch && matchesCategory;
+    });
+
+    displayProducts(filtered);
+}
+
+if ($("searchButton")) {
+    $("searchButton").onclick = searchProducts;
+}
+
+if ($("searchInput")) {
+    $("searchInput").addEventListener("input", searchProducts);
+}
+
+// ======================================
+// SORT PRODUCTS
+// ======================================
+
+if ($("sortProducts")) {
+    $("sortProducts").addEventListener("change", event => {
+        let products = [...allProducts];
+
+        if (activeCategory !== "all") {
+            products = products.filter(product =>
+                getCategoryName(product).toLowerCase() === activeCategory
+            );
+        }
+
+        const sort = event.target.value;
+
+        if (sort === "low") {
+            products.sort((a, b) =>
+                Number(a.price) - Number(b.price)
+            );
+        }
+
+        if (sort === "high") {
+            products.sort((a, b) =>
+                Number(b.price) - Number(a.price)
+            );
+        }
+
+        if (sort === "newest") {
+            products.sort((a, b) =>
+                new Date(b.created_at) - new Date(a.created_at)
+            );
+        }
+
+        displayProducts(products);
+    });
+}
+
+// ======================================
+// CART
+// ======================================
+
+function saveCart() {
+    localStorage.setItem(
+        "geowis_cart",
+        JSON.stringify(cart)
+    );
+
+    updateCartDisplay();
+}
+
+function addToCart(product) {
+    const stock = getStock(product);
 
     if (stock <= 0) {
+        showNotification("This product is out of stock.");
+        return;
+    }
 
-        showToast("This product is currently out of stock.");
+    const existing = cart.find(
+        item => String(item.id) === String(product.id)
+    );
+
+    if (existing) {
+        if (existing.quantity >= stock) {
+            showNotification("Available stock limit reached.");
+            return;
+        }
+
+        existing.quantity++;
+    } else {
+        cart.push({
+            id: product.id,
+            name: product.name,
+            price: Number(product.price),
+            image: getProductImage(product),
+            quantity: 1
+        });
+    }
+
+    saveCart();
+
+    showNotification("Product added to cart.");
+}
+
+// ======================================
+// UPDATE CART DISPLAY
+// ======================================
+
+function updateCartDisplay() {
+    const count = $("cartCount");
+
+    const quantity = cart.reduce(
+        (sum, item) => sum + Number(item.quantity || 0),
+        0
+    );
+
+    if (count) {
+        count.textContent = quantity;
+    }
+
+    const container = $("cartItems");
+    const subtotalElement = $("cartSubtotal");
+    const checkout = $("checkoutButton");
+
+    const subtotal = cart.reduce(
+        (sum, item) =>
+            sum + Number(item.price) * Number(item.quantity),
+        0
+    );
+
+    if (subtotalElement) {
+        subtotalElement.textContent = formatPrice(subtotal);
+    }
+
+    if (checkout) {
+        checkout.disabled = cart.length === 0;
+    }
+
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    if (!cart.length) {
+        container.innerHTML = `
+            <p style="text-align:center;padding:35px 10px;color:#777;">
+                Your cart is empty.
+            </p>
+        `;
 
         return;
     }
 
-    cart.push({
+    cart.forEach((item, index) => {
+        const row = document.createElement("div");
 
-        id: product.id,
-        name: product.name,
-        price: Number(price),
-        image: getProductImage(product),
-        quantity: 1,
-        stock: stock
+        row.className = "cart-item";
 
+        row.innerHTML = `
+            <img
+                src="${escapeHTML(item.image)}"
+                alt="${escapeHTML(item.name)}"
+                style="width:75px;height:85px;object-fit:cover;"
+            >
+
+            <div>
+                <h4>${escapeHTML(item.name)}</h4>
+
+                <p>${formatPrice(item.price)}</p>
+
+                <button data-action="minus">-</button>
+
+                <span>${item.quantity}</span>
+
+                <button data-action="plus">+</button>
+
+                <button data-action="remove">Remove</button>
+            </div>
+        `;
+
+        row.querySelector('[data-action="minus"]').onclick = () => {
+            changeQuantity(index, -1);
+        };
+
+        row.querySelector('[data-action="plus"]').onclick = () => {
+            changeQuantity(index, 1);
+        };
+
+        row.querySelector('[data-action="remove"]').onclick = () => {
+            cart.splice(index, 1);
+            saveCart();
+        };
+
+        container.appendChild(row);
     });
-
 }
 
-saveCart(cart);
+// ======================================
+// CHANGE CART QUANTITY
+// ======================================
 
-showToast(`${product.name} added to cart.`);
+function changeQuantity(index, amount) {
+    if (!cart[index]) return;
 
-}
-
-// ==========================================
-// SEARCH SUGGESTION STYLES
-// ==========================================
-
-function setupSearchStyles() {
-
-const style = document.createElement("style");
-
-style.textContent = `
-
-    .search-area {
-        position: relative;
-    }
-
-    .search-suggestions {
-        position: absolute;
-        top: calc(100% + 5px);
-        left: 0;
-        right: 0;
-        background: #151515;
-        color: white;
-        z-index: 10000;
-        max-height: 350px;
-        overflow-y: auto;
-        box-shadow: 0 5px 18px rgba(0,0,0,.2);
-    }
-
-    .search-suggestion {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 10px;
-        cursor: pointer;
-        border-bottom: 1px solid #333;
-    }
-
-    .search-suggestion:hover {
-        background: #252525;
-    }
-
-    .search-suggestion img {
-        width: 55px;
-        height: 55px;
-        object-fit: cover;
-    }
-
-    .search-suggestion-info {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-    }
-
-    .search-suggestion-info strong {
-        font-size: 13px;
-    }
-
-    .search-suggestion-info span {
-        color: red;
-        font-weight: bold;
-        font-size: 13px;
-    }
-
-    .add-cart-button:disabled {
-        background: #777;
-        cursor: not-allowed;
-    }
-
-    .category-card.active {
-        border: 2px solid red;
-    }
-
-    .product-image,
-    .product-card h3 {
-        cursor: pointer;
-    }
-
-    .product-old-price {
-        text-decoration: line-through !important;
-        color: #999 !important;
-        font-size: 13px !important;
-        font-weight: normal;
-        margin-left: 7px;
-    }
-
-    .sale-price {
-        color: red !important;
-        font-weight: bold;
-    }
-
-    .seasonal-label {
-        background: red;
-        color: white;
-        padding: 7px 10px;
-        font-size: 11px;
-        font-weight: bold;
-        text-align: center;
-    }
-
-    .seasonal-sale-name {
-        color: red;
-        font-size: 12px;
-        font-weight: bold;
-        margin-bottom: 7px;
-    }
-
-    .seasonal-description {
-        color: #bbb;
-        font-size: 12px;
-        line-height: 1.5;
-        margin-bottom: 8px;
-    }
-
-    .seasonal-quantity {
-        color: #ccc;
-        font-size: 11px;
-        margin-top: 7px;
-    }
-
-    .seasonal-countdown {
-        color: red;
-        font-size: 12px;
-        font-weight: bold;
-        margin-top: 8px;
-    }
-
-    .flash-countdown {
-        color: red;
-        font-size: 12px;
-        font-weight: bold;
-        margin-top: 8px;
-    }
-
-    #geowisToast {
-        position: fixed;
-        bottom: 25px;
-        left: 50%;
-        transform: translate(-50%, 20px);
-        background: #222;
-        color: #fff;
-        border-left: 4px solid red;
-        padding: 12px 20px;
-        border-radius: 6px;
-        font-size: 13px;
-        font-weight: 600;
-        z-index: 999999;
-        opacity: 0;
-        visibility: hidden;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.4);
-        width: max-content;
-        max-width: 85%;
-        text-align: center;
-    }
-
-    #geowisToast.show {
-        opacity: 1;
-        visibility: visible;
-        transform: translate(-50%, 0);
-    }
-
-`;
-
-document.head.appendChild(style);
-
-}
-
-// ==========================================
-// SEARCH SUGGESTIONS
-// ==========================================
-
-let suggestionsBox = null;
-
-function createSearchSuggestions() {
-
-if (!searchInput) return;
-
-suggestionsBox = document.createElement("div");
-
-suggestionsBox.className = "search-suggestions";
-
-suggestionsBox.style.display = "none";
-
-searchInput.parentElement.appendChild(suggestionsBox);
-
-}
-
-function hideSearchSuggestions() {
-
-if (suggestionsBox) {
-
-    suggestionsBox.style.display = "none";
-
-}
-
-}
-
-function showSearchSuggestions(term) {
-
-if (!suggestionsBox) return;
-
-suggestionsBox.innerHTML = "";
-
-const matches = allProducts.filter(product => {
-
-    const name =
-        String(product.name || "").toLowerCase();
-
-    const description =
-        String(product.description || "").toLowerCase();
-
-    const category =
-        getCategoryName(product).toLowerCase();
-
-    return (
-        name.includes(term) ||
-        description.includes(term) ||
-        category.includes(term)
+    const product = allProducts.find(
+        item => String(item.id) === String(cart[index].id)
     );
 
-}).slice(0, 8);
+    const newQuantity = Number(cart[index].quantity) + amount;
 
-if (matches.length === 0) {
-
-    suggestionsBox.innerHTML = `
-        <div class="search-suggestion">
-            No matching products found.
-        </div>
-    `;
-
-    suggestionsBox.style.display = "block";
-
-    return;
-}
-
-matches.forEach(product => {
-
-    const suggestion = document.createElement("div");
-
-    suggestion.className = "search-suggestion";
-
-    suggestion.innerHTML = `
-
-        <img
-            src="${escapeHTML(getProductImage(product))}"
-            alt="${escapeHTML(product.name)}"
-        >
-
-        <div class="search-suggestion-info">
-
-            <strong>${escapeHTML(product.name)}</strong>
-
-            <span>${formatPrice(product.price)}</span>
-
-        </div>
-
-    `;
-
-    suggestion.addEventListener("click", () => {
-
-        openProduct(product.id);
-
-    });
-
-    suggestionsBox.appendChild(suggestion);
-
-});
-
-suggestionsBox.style.display = "block";
-
-}
-
-// ==========================================
-// SEARCH
-// ==========================================
-
-function setupSearch() {
-
-if (!searchInput) return;
-
-createSearchSuggestions();
-
-searchInput.addEventListener("input", () => {
-
-    searchTerm =
-        searchInput.value.trim().toLowerCase();
-
-    activeCategory = null;
-
-    updateCategoryAppearance();
-
-    displayProducts();
-
-    if (searchTerm.length > 0) {
-
-        showSearchSuggestions(searchTerm);
-
+    if (newQuantity <= 0) {
+        cart.splice(index, 1);
+    } else if (product && newQuantity > getStock(product)) {
+        showNotification("Not enough stock available.");
+        return;
     } else {
-
-        hideSearchSuggestions();
-
+        cart[index].quantity = newQuantity;
     }
 
-});
-
-searchButton?.addEventListener("click", () => {
-
-    searchTerm =
-        searchInput.value.trim().toLowerCase();
-
-    activeCategory = null;
-
-    updateCategoryAppearance();
-
-    displayProducts();
-
-    hideSearchSuggestions();
-
-    document.getElementById("shop")?.scrollIntoView({
-        behavior: "smooth"
-    });
-
-});
-
-document.addEventListener("click", event => {
-
-    if (!event.target.closest(".search-area")) {
-
-        hideSearchSuggestions();
-
-    }
-
-});
-
+    saveCart();
 }
 
-// ==========================================
-// LOAD FLASH SALES
-// ==========================================
+// ======================================
+// OPTIONAL CART OVERLAY
+// ======================================
+
+const cartOverlay = $("cartOverlay");
+
+if ($("openCart") && cartOverlay) {
+    $("openCart").onclick = () => {
+        cartOverlay.hidden = false;
+        updateCartDisplay();
+    };
+}
+
+if ($("closeCart") && cartOverlay) {
+    $("closeCart").onclick = () => {
+        cartOverlay.hidden = true;
+    };
+}
+
+if (cartOverlay) {
+    cartOverlay.addEventListener("click", event => {
+        if (event.target === cartOverlay) {
+            cartOverlay.hidden = true;
+        }
+    });
+}
+
+if ($("checkoutButton")) {
+    $("checkoutButton").onclick = () => {
+        if (cart.length) {
+            location.href = "checkout.html";
+        }
+    };
+}
+
+// ======================================
+// FLASH SALES
+// USING YOUR ACTUAL DATABASE COLUMNS
+// ======================================
 
 async function loadFlashSales() {
+    const container = $("flashSaleProducts");
 
-if (!flashSaleProducts) return;
+    if (!container) return;
 
-flashSaleProducts.innerHTML =
-    '<p class="loading-message">Loading available offers...</p>';
+    container.innerHTML = `
+        <p class="loading-message">Loading available offers...</p>
+    `;
 
-const { data, error } = await db
-    .from("flash_sales")
-    .select("*")
-    .eq("is_active", true);
+    const { data: sales, error } = await db
+        .from("flash_sales")
+        .select("*")
+        .eq("is_active", true);
 
-if (error) {
+    if (error) {
+        console.error("Flash sales error:", error.message);
 
-    console.error("Flash sales error:", error);
-
-    flashSaleProducts.innerHTML =
-        '<p class="empty-message">Unable to load Flash Sales.</p>';
-
-    return;
-}
-
-const now = new Date();
-
-allFlashSales = (data || []).filter(sale => {
-
-    const start = new Date(sale.start_at);
-
-    const end = new Date(sale.end_at);
-
-    const remaining =
-        Number(sale.sale_quantity || 0) -
-        Number(sale.quantity_sold || 0);
-
-    return (
-        start <= now &&
-        end > now &&
-        remaining > 0
-    );
-
-});
-
-displayFlashSales();
-
-}
-
-// ==========================================
-// DISPLAY FLASH SALES
-// ==========================================
-
-function displayFlashSales() {
-
-if (!flashSaleProducts) return;
-
-flashSaleProducts.innerHTML = "";
-
-const sales = allFlashSales.filter(sale => {
-
-    const product = allProducts.find(
-        item => String(item.id) === String(sale.product_id)
-    );
-
-    return Boolean(product);
-
-});
-
-if (sales.length === 0) {
-
-    flashSaleProducts.innerHTML =
-        '<p class="empty-message">No active Flash Sales at the moment.</p>';
-
-    return;
-}
-
-sales.forEach(sale => {
-
-    const product = allProducts.find(
-        item => String(item.id) === String(sale.product_id)
-    );
-
-    const card = createProductCard(product, sale);
-
-    flashSaleProducts.appendChild(card);
-
-});
-
-updateFlashCountdowns();
-
-}
-
-// ==========================================
-// FLASH SALE COUNTDOWN
-// ==========================================
-
-function updateFlashCountdowns() {
-
-document.querySelectorAll("[data-countdown]").forEach(timer => {
-
-    const endTime = new Date(
-        timer.dataset.countdown
-    ).getTime();
-
-    const remaining = endTime - Date.now();
-
-    if (remaining <= 0) {
-
-        timer.textContent = "SALE ENDED";
-
-        const card = timer.closest(".product-card");
-
-        const button = card?.querySelector(".add-cart-button");
-
-        if (button) {
-
-            button.disabled = true;
-
-            button.textContent = "SALE ENDED";
-
-        }
+        container.innerHTML = `
+            <p class="loading-message">
+                Flash sales are currently unavailable.
+            </p>
+        `;
 
         return;
     }
 
-    const days = Math.floor(
-        remaining / (1000 * 60 * 60 * 24)
+    const now = new Date();
+
+    allFlashSales = (sales || []).filter(sale => {
+        const starts = sale.start_date
+            ? new Date(sale.start_date)
+            : null;
+
+        const ends = sale.end_date
+            ? new Date(sale.end_date)
+            : null;
+
+        const availableQuantity =
+            Number(sale.sales_quantity || 0) -
+            Number(sale.quantity_sold || 0);
+
+        return (
+            (!starts || starts <= now) &&
+            (!ends || ends > now) &&
+            availableQuantity > 0
+        );
+    });
+
+    if (!allFlashSales.length) {
+        container.innerHTML = `
+            <p class="loading-message">
+                No flash sales available right now. Please check back soon.
+            </p>
+        `;
+
+        return;
+    }
+
+    const productIds = allFlashSales.map(sale => sale.product_id);
+
+    const flashProducts = allProducts.filter(product =>
+        productIds.some(id => String(id) === String(product.id))
     );
 
-    const hours = Math.floor(
-        (remaining / (1000 * 60 * 60)) % 24
-    );
+    flashProducts.forEach(product => {
+        const sale = allFlashSales.find(
+            item => String(item.product_id) === String(product.id)
+        );
 
-    const minutes = Math.floor(
-        (remaining / (1000 * 60)) % 60
-    );
+        if (!sale) return;
 
-    const seconds = Math.floor(
-        (remaining / 1000) % 60
-    );
+        const card = document.createElement("div");
 
-    timer.textContent =
-        `Ends in: ${days}d ${hours}h ${minutes}m ${seconds}s`;
+        card.className = "product-card";
 
-});
+        card.innerHTML = `
+            <div class="product-image">
+                <img
+                    src="${escapeHTML(getProductImage(product))}"
+                    alt="${escapeHTML(product.name)}"
+                    loading="lazy"
+                >
+            </div>
 
+            <div class="product-info">
+
+                <span class="sale-label">FLASH SALE</span>
+
+                <h3>${escapeHTML(product.name)}</h3>
+
+                <div class="product-price">
+                    ${formatPrice(sale.sales_price)}
+
+                    <span class="product-old-price">
+                        ${formatPrice(sale.original_price)}
+                    </span>
+                </div>
+
+                <p class="product-stock">
+                    Limited quantity available
+                </p>
+
+                <button class="add-cart-btn">
+                    ADD TO CART
+                </button>
+
+            </div>
+        `;
+
+        card.querySelector("img").onerror = function() {
+            this.src =
+                "https://placehold.co/600x600/f5f2ed/777?text=GEOWi";
+        };
+
+        card.querySelector("button").onclick = () => {
+            const flashProduct = {
+                ...product,
+                price: Number(sale.sales_price)
+            };
+
+            addToCart(flashProduct);
+        };
+
+        container.appendChild(card);
+    });
+
+    if (!container.children.length) {
+        container.innerHTML = `
+            <p class="loading-message">
+                No products available in this flash sale.
+            </p>
+        `;
+    }
 }
 
-// ==========================================
-// LOAD SEASONAL SALES
-// ==========================================
-
-async function loadSeasonalSales() {
-
-if (!seasonalSaleProducts) return;
-
-seasonalSaleProducts.innerHTML =
-    '<p class="loading-message">Loading seasonal sales...</p>';
-
-// Seasonal sales are saved on the products table.
-
-const { data, error } = await db
-    .from("products")
-    .select("*")
-    .eq("is_active", true)
-    .eq("seasonal_is_active", true);
-
-if (error) {
-
-    console.error("Seasonal sales error:", error);
-
-    seasonalSaleProducts.innerHTML =
-        '<p class="empty-message">Unable to load Seasonal Sales.</p>';
-
-    return;
-}
-
-const now = new Date();
-
-allSeasonalSales = (data || []).filter(product => {
-
-    const start = product.seasonal_start_date
-        ? new Date(product.seasonal_start_date)
-        : null;
-
-    const end = product.seasonal_end_date
-        ? new Date(product.seasonal_end_date)
-        : null;
-
-    const quantity =
-        Number(product.seasonal_sale_quantity || 0);
-
-    const sold =
-        Number(product.seasonal_quantity_sold || 0);
-
-    const remaining = quantity - sold;
-
-    const price =
-        Number(product.seasonal_sale_price || 0);
-
-    return (
-        (!start || start <= now) &&
-        (!end || end > now) &&
-        remaining > 0 &&
-        price > 0 &&
-        price < Number(product.price)
-    );
-
-});
-
-displaySeasonalSales();
-
-}
-
-// ==========================================
-// DISPLAY SEASONAL SALES
-// ==========================================
-
-function displaySeasonalSales() {
-
-if (!seasonalSaleProducts) return;
-
-seasonalSaleProducts.innerHTML = "";
-
-if (allSeasonalSales.length === 0) {
-
-    seasonalSaleProducts.innerHTML =
-        '<p class="empty-message">No active Seasonal Sales at the moment.</p>';
-
-    return;
-}
-
-allSeasonalSales.forEach(product => {
-
-    seasonalSaleProducts.appendChild(
-        createSeasonalProductCard(product)
-    );
-
-});
-
-updateSeasonalCountdowns();
-
-}
-
-// ==========================================
-// SEASONAL SALES COUNTDOWN
-// ==========================================
-
-function updateSeasonalCountdowns() {
+// ======================================
+// NAVIGATION
+// ======================================
 
 document.querySelectorAll(
-    "[data-seasonal-countdown]"
-).forEach(timer => {
+    '.main-navigation a[href^="#"]'
+).forEach(link => {
+    link.addEventListener("click", event => {
+        const target = document.querySelector(
+            link.getAttribute("href")
+        );
 
-    const endValue = timer.dataset.seasonalCountdown;
+        if (!target) return;
 
-    if (!endValue) {
-        timer.textContent = "";
-        return;
-    }
+        event.preventDefault();
 
-    const endTime = new Date(endValue).getTime();
-
-    const remaining = endTime - Date.now();
-
-    if (remaining <= 0) {
-
-        timer.textContent = "SEASONAL SALE ENDED";
-
-        const card = timer.closest(".product-card");
-
-        const button = card?.querySelector(".add-cart-button");
-
-        if (button) {
-
-            button.disabled = true;
-
-            button.textContent = "SALE ENDED";
-
-        }
-
-        return;
-    }
-
-    const days = Math.floor(
-        remaining / (1000 * 60 * 60 * 24)
-    );
-
-    const hours = Math.floor(
-        (remaining / (1000 * 60 * 60)) % 24
-    );
-
-    const minutes = Math.floor(
-        (remaining / (1000 * 60)) % 60
-    );
-
-    const seconds = Math.floor(
-        (remaining / 1000) % 60
-    );
-
-    timer.textContent =
-        `Ends in: ${days}d ${hours}h ${minutes}m ${seconds}s`;
-
+        target.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    });
 });
 
+// ======================================
+// FOOTER YEAR
+// ======================================
+
+if ($("currentYear")) {
+    $("currentYear").textContent = new Date().getFullYear();
 }
 
-// ==========================================
-// INITIALISE STOREFRONT
-// ==========================================
+// ======================================
+// START STORE
+// ======================================
 
-async function initialiseStore() {
+async function initializeStore() {
+    try {
+        await loadCategories();
 
-updateCartCount();
+        await loadProducts();
 
-setupSearchStyles();
+        await loadFlashSales();
 
-setupSearch();
+        updateCartDisplay();
 
-setupCategories();
+        console.log("GEOWi'S OUTLOOK store loaded successfully.");
 
-updateCategoryAppearance();
-
-await loadCategories();
-
-await loadProducts();
-
-await loadFlashSales();
-
-await loadSeasonalSales();
-
+    } catch (error) {
+        console.error("Store initialization error:", error);
+    }
 }
 
-// ==========================================
-// START
-// ==========================================
-
-document.addEventListener("DOMContentLoaded", () => {
-
-initialiseStore();
-
-setInterval(() => {
-
-    updateFlashCountdowns();
-
-    updateSeasonalCountdowns();
-
-}, 1000);
-
-});
+initializeStore();
