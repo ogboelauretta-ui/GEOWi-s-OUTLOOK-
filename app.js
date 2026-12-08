@@ -774,4 +774,131 @@ async function loadFlashSales() {
     allFlashSales = (data || []).filter(sale => {
         const start = new Date(sale.start_at);
 
-        const
+            const end = new Date(sale.end_at);
+
+    const remaining =
+        Number(sale.sale_quantity || 0) -
+        Number(sale.quantity_sold || 0);
+
+    return (
+        start <= now &&
+        end > now &&
+        remaining > 0
+    );
+});
+
+displayFlashSales();
+}
+
+// ==========================================
+// DISPLAY FLASH SALES
+// ==========================================
+
+function displayFlashSales() {
+    if (!flashSaleProducts) return;
+
+    flashSaleProducts.innerHTML = "";
+
+    const sales = allFlashSales.filter(sale => {
+        const product = allProducts.find(
+            item => String(item.id) === String(sale.product_id)
+        );
+
+        return Boolean(product);
+    });
+
+    if (sales.length === 0) {
+        flashSaleProducts.innerHTML =
+            '<p class="empty-message">No active Flash Sales at the moment.</p>';
+        return;
+    }
+
+    sales.forEach(sale => {
+        const product = allProducts.find(
+            item => String(item.id) === String(sale.product_id)
+        );
+
+        const card = createProductCard(product, sale);
+
+        flashSaleProducts.appendChild(card);
+    });
+
+    updateFlashCountdowns();
+}
+
+// ==========================================
+// FLASH SALE COUNTDOWN
+// ==========================================
+
+function updateFlashCountdowns() {
+    document.querySelectorAll("[data-countdown]").forEach(timer => {
+        const endTime = new Date(
+            timer.dataset.countdown
+        ).getTime();
+
+        const remaining = endTime - Date.now();
+
+        if (remaining <= 0) {
+            timer.textContent = "SALE ENDED";
+
+            const card = timer.closest(".product-card");
+            const button = card?.querySelector(".add-cart-button");
+
+            if (button) {
+                button.disabled = true;
+                button.textContent = "SALE ENDED";
+            }
+
+            return;
+        }
+
+        const days = Math.floor(
+            remaining / (1000 * 60 * 60 * 24)
+        );
+
+        const hours = Math.floor(
+            (remaining / (1000 * 60 * 60)) % 24
+        );
+
+        const minutes = Math.floor(
+            (remaining / (1000 * 60)) % 60
+        );
+
+        const seconds = Math.floor(
+            (remaining / 1000) % 60
+        );
+
+        timer.textContent =
+            `Ends in: ${days}d ${hours}h ${minutes}m ${seconds}s`;
+    });
+}
+
+// ==========================================
+// INITIALISE STORE
+// ==========================================
+
+async function initialiseStore() {
+    updateCartCount();
+
+    setupSearchStyles();
+    setupSearch();
+    setupCategories();
+
+    updateCategoryAppearance();
+
+    await loadCategories();
+    await loadProducts();
+    await loadFlashSales();
+}
+
+// ==========================================
+// START APPLICATION
+// ==========================================
+
+document.addEventListener("DOMContentLoaded", () => {
+    initialiseStore();
+
+    setInterval(() => {
+        updateFlashCountdowns();
+    }, 1000);
+});
