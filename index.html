@@ -18,9 +18,7 @@
     box-sizing:border-box;
 }
 
-html {
-    scroll-behavior:smooth;
-}
+html { scroll-behavior:smooth; }
 
 body {
     background:var(--black);
@@ -33,22 +31,8 @@ a {
     text-decoration:none;
 }
 
-button,input {
-    font:inherit;
-}
-
-button {
-    cursor:pointer;
-}
-
-.announcement {
-    background:var(--red);
-    color:white;
-    text-align:center;
-    padding:10px;
-    font-size:13px;
-    font-weight:bold;
-}
+button,input { font:inherit; }
+button { cursor:pointer; }
 
 .header {
     background:#080808;
@@ -78,9 +62,7 @@ button {
     border-radius:50%;
 }
 
-.logo span {
-    color:var(--red);
-}
+.logo span { color:var(--red); }
 
 .header-actions {
     display:flex;
@@ -88,9 +70,7 @@ button {
     gap:15px;
 }
 
-.header-actions a {
-    font-size:13px;
-}
+.header-actions a { font-size:13px; }
 
 .cart-link {
     background:var(--red);
@@ -114,9 +94,7 @@ button {
     color:#ddd;
 }
 
-.nav a:hover {
-    color:var(--red);
-}
+.nav a:hover { color:var(--red); }
 
 .hero {
     min-height:440px;
@@ -128,18 +106,14 @@ button {
         url("IMG-20250618-WA0066.jpg") center/cover no-repeat;
 }
 
-.hero-content {
-    max-width:600px;
-}
+.hero-content { max-width:600px; }
 
 .hero h1 {
     font-size:48px;
     margin-bottom:15px;
 }
 
-.hero h1 span {
-    color:var(--red);
-}
+.hero h1 span { color:var(--red); }
 
 .hero p {
     font-size:18px;
@@ -162,18 +136,14 @@ button {
     font-weight:bold;
 }
 
-.section {
-    padding:55px 5%;
-}
+.section { padding:55px 5%; }
 
 .section-heading {
     text-align:center;
     margin-bottom:30px;
 }
 
-.section-heading h2 {
-    font-size:27px;
-}
+.section-heading h2 { font-size:27px; }
 
 .section-heading p {
     color:var(--muted);
@@ -200,9 +170,7 @@ button {
     outline:none;
 }
 
-.search-area input:focus {
-    border-color:var(--red);
-}
+.search-area input:focus { border-color:var(--red); }
 
 .search-area button {
     background:var(--red);
@@ -226,9 +194,7 @@ button {
     overflow-y:auto;
 }
 
-.search-suggestions:empty {
-    display:none;
-}
+.search-suggestions:empty { display:none; }
 
 .category-grid {
     display:grid;
@@ -252,9 +218,7 @@ button {
     transition:transform .4s;
 }
 
-.category-card:hover img {
-    transform:scale(1.07);
-}
+.category-card:hover img { transform:scale(1.07); }
 
 .category-overlay {
     position:absolute;
@@ -265,13 +229,8 @@ button {
     padding:20px;
 }
 
-.category-overlay h3 {
-    font-size:20px;
-}
-
-.category-overlay h3 span {
-    color:var(--red);
-}
+.category-overlay h3 { font-size:20px; }
+.category-overlay h3 span { color:var(--red); }
 
 .filter-buttons {
     display:flex;
@@ -315,9 +274,7 @@ button {
     background:#222;
 }
 
-.product-card-content {
-    padding:14px;
-}
+.product-card-content { padding:14px; }
 
 .product-card h3 {
     font-size:15px;
@@ -362,13 +319,9 @@ button {
     font-weight:bold;
 }
 
-.product-card button:disabled {
-    background:#555;
-}
+.product-card button:disabled { background:#555; }
 
-.flash-section {
-    background:#100000;
-}
+.flash-section { background:#100000; }
 
 .flash-heading {
     text-align:center;
@@ -386,9 +339,13 @@ button {
     font-size:13px;
 }
 
-.seasonal-section {
-    background:#080808;
+.flash-timer {
+    color:white;
+    font-weight:bold;
+    margin-top:8px;
 }
+
+.seasonal-section { background:#080808; }
 
 .seasonal-heading {
     text-align:center;
@@ -396,14 +353,21 @@ button {
 }
 
 .seasonal-heading h2 {
-    font-size:28px;
     color:var(--red);
+    font-size:30px;
+    font-weight:900;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    text-shadow:0 2px 12px rgba(255,0,0,.35);
 }
 
-.seasonal-heading p {
-    color:#ccc;
-    margin-top:8px;
-    font-size:13px;
+.seasonal-sale-name {
+    color:white;
+    font-size:19px;
+    font-weight:900;
+    line-height:1.3;
+    text-transform:uppercase;
+    letter-spacing:.5px;
 }
 
 .empty-message {
@@ -411,18 +375,6 @@ button {
     text-align:center;
     padding:30px;
     grid-column:1/-1;
-}
-
-.about-section {
-    background:#101010;
-    text-align:center;
-}
-
-.about-section p {
-    max-width:650px;
-    margin:15px auto 0;
-    line-height:1.8;
-    color:#bbb;
 }
 
 .footer {
@@ -433,129 +385,135 @@ button {
     font-size:13px;
 }
 
-.footer strong {
+.footer strong { color:white; }
+
+/* PRODUCT PHOTO VIEWER */
+
+.photo-viewer {
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.95);
+    z-index:999999;
+    padding:20px;
+    overflow-y:auto;
+    align-items:center;
+    justify-content:center;
+}
+
+.photo-viewer.active { display:flex; }
+
+.photo-viewer-content {
+    width:100%;
+    max-width:600px;
+    background:#151515;
+    border:1px solid #444;
+    border-radius:10px;
+    padding:15px;
+    position:relative;
+    text-align:center;
+}
+
+.photo-viewer-close {
+    position:absolute;
+    top:8px;
+    right:12px;
+    background:var(--red);
     color:white;
+    border:0;
+    border-radius:50%;
+    width:35px;
+    height:35px;
+    font-size:23px;
+    z-index:2;
+}
+
+.photo-viewer-image {
+    display:block;
+    width:100%;
+    max-height:65vh;
+    object-fit:contain;
+    margin:auto;
+    border-radius:6px;
+}
+
+.photo-viewer-title {
+    font-size:20px;
+    margin-top:15px;
+    font-weight:bold;
+}
+
+.photo-viewer-description {
+    color:#ccc;
+    font-size:14px;
+    line-height:1.6;
+    margin-top:10px;
+    white-space:pre-wrap;
 }
 
 @media(max-width:900px) {
-    .product-grid {
-        grid-template-columns:repeat(3,1fr);
-    }
+    .product-grid { grid-template-columns:repeat(3,1fr); }
 }
 
 @media(max-width:650px) {
-    .header {
-        padding:12px 4%;
-    }
+    .header { padding:12px 4%; }
 
-    .logo {
-        font-size:15px;
-    }
+    .logo { font-size:15px; }
 
     .logo img {
         width:35px;
         height:35px;
     }
 
-    .header-actions {
-        gap:10px;
-    }
+    .header-actions { gap:10px; }
+    .header-actions a { font-size:11px; }
 
-    .header-actions a {
-        font-size:11px;
-    }
-
-    .nav {
-        gap:17px;
-    }
-
-    .nav a {
-        font-size:12px;
-    }
+    .nav { gap:17px; }
+    .nav a { font-size:12px; }
 
     .hero {
         min-height:360px;
         padding:40px 6%;
     }
 
-    .hero h1 {
-        font-size:34px;
-    }
+    .hero h1 { font-size:34px; }
+    .hero p { font-size:15px; }
 
-    .hero p {
-        font-size:15px;
-    }
-
-    .section {
-        padding:40px 4%;
-    }
+    .section { padding:40px 4%; }
 
     .category-grid {
         grid-template-columns:repeat(2,1fr);
         gap:12px;
     }
 
-    .category-card {
-        height:170px;
-    }
-
-    .category-overlay h3 {
-        font-size:16px;
-    }
+    .category-card { height:170px; }
+    .category-overlay h3 { font-size:16px; }
 
     .product-grid {
         grid-template-columns:repeat(2,1fr);
         gap:11px;
     }
 
-    .product-card img {
-        height:160px;
-    }
-
-    .product-card-content {
-        padding:10px;
-    }
-
-    .product-card h3 {
-        font-size:13px;
-    }
-
-    .product-price {
-        font-size:14px;
-    }
-
-    .search-area button {
-        padding:0 13px;
-    }
+    .product-card img { height:160px; }
+    .product-card-content { padding:10px; }
+    .product-card h3 { font-size:13px; }
+    .product-price { font-size:14px; }
+    .search-area button { padding:0 13px; }
 }
 
 @media(max-width:360px) {
-    .header-actions {
-        gap:6px;
-    }
-
-    .logo {
-        font-size:13px;
-    }
-
-    .category-card {
-        height:145px;
-    }
-
-    .product-card img {
-        height:135px;
-    }
+    .header-actions { gap:6px; }
+    .logo { font-size:13px; }
+    .category-card { height:145px; }
+    .product-card img { height:135px; }
 }
-</style></head><body><div class="announcement">
-    December Specials: Shop More, Save More!
-</div><header class="header"><a href="index.html" class="logo">
+</style></head><body><header class="header"><a href="index.html" class="logo">
     <img src="IMG-20251004-WA0048.jpg" alt="GEOWi'S OUTLOOK">
     <div>GEOWi'S <span>OUTLOOK</span></div>
 </a>
 
 <div class="header-actions">
     <a href="login.html">Login</a>
-
     <a href="cart.html" class="cart-link">
         🛒 Cart <span id="cartCount">0</span>
     </a>
@@ -567,11 +525,9 @@ button {
     <a href="#categories">Categories</a>
     <a href="#flash-sales">Flash Sales</a>
     <a href="#seasonal-sales">Seasonal Sales</a>
-</nav><!-- HERO --><section class="hero"><div class="hero-content">
-
-    <h1>GEOWi'S <span>OUTLOOK</span></h1>
-
-    <p>
+</nav><!-- HERO --><section class="hero">
+    <div class="hero-content">
+        <h1>GEOWi'S <span>OUTLOOK</span></h1>    <p>
         Style that speaks.<br>
         Fragrance that stays.
     </p>
@@ -581,7 +537,6 @@ button {
     </p>
 
     <a href="#shop" class="shop-btn">Shop Now</a>
-
 </div>
 
 </section><!-- CATEGORIES --><section class="section" id="categories"><div class="section-heading">
@@ -592,54 +547,42 @@ button {
 <div class="category-grid">
 
     <div class="category-card" data-category="Jewellery">
-        <img
-            src="https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=700"
-            alt="Jewellery">
+        <img src="https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=700" alt="Jewellery">
         <div class="category-overlay">
             <h3>Jewellery <span>→</span></h3>
         </div>
     </div>
 
     <div class="category-card" data-category="Perfumes">
-        <img
-            src="https://images.unsplash.com/photo-1541643600914-78b084683601?w=700"
-            alt="Perfumes">
+        <img src="https://images.unsplash.com/photo-1541643600914-78b084683601?w=700" alt="Perfumes">
         <div class="category-overlay">
             <h3>Perfumes <span>→</span></h3>
         </div>
     </div>
 
     <div class="category-card" data-category="Glasses">
-        <img
-            src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=700"
-            alt="Glasses">
+        <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=700" alt="Glasses">
         <div class="category-overlay">
             <h3>Glasses <span>→</span></h3>
         </div>
     </div>
 
     <div class="category-card" data-category="Wrist Watches">
-        <img
-            src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700"
-            alt="Wristwatch">
+        <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700" alt="Wristwatch">
         <div class="category-overlay">
             <h3>Wrist Watches <span>→</span></h3>
         </div>
     </div>
 
     <div class="category-card" data-category="Engravings">
-        <img
-            src="https://www.qitianjewelry.com/cdn/shop/products/IMG_5616.jpg?v=1679910815&width=1946"
-            alt="Gold engraved bracelet">
+        <img src="https://www.qitianjewelry.com/cdn/shop/products/IMG_5616.jpg?v=1679910815&width=1946" alt="Gold engraved bracelet">
         <div class="category-overlay">
             <h3>Engravings <span>→</span></h3>
         </div>
     </div>
 
     <div class="category-card" data-category="Others">
-        <img
-            src="https://carterasdepiel.es/img/cms/54544.jpg"
-            alt="Leather belt">
+        <img src="https://carterasdepiel.es/img/cms/54544.jpg" alt="Leather belt">
         <div class="category-overlay">
             <h3>Others <span>→</span></h3>
         </div>
@@ -658,7 +601,6 @@ button {
 
 </section><!-- SEASONAL SALES --><section class="section seasonal-section" id="seasonal-sales"><div class="seasonal-heading">
     <h2>SEASONAL SALES</h2>
-    <p>Special seasonal offers. Don't miss out!</p>
 </div>
 
 <div class="product-grid" id="seasonalSaleProducts">
@@ -683,7 +625,6 @@ button {
 </div>
 
 <div class="filter-buttons">
-
     <button class="active" data-category="all">All</button>
     <button data-category="Jewellery">Jewellery</button>
     <button data-category="Perfumes">Perfumes</button>
@@ -691,16 +632,37 @@ button {
     <button data-category="Wrist Watches">Wrist Watches</button>
     <button data-category="Engravings">Engravings</button>
     <button data-category="Others">Others</button>
-
 </div>
 
 <div class="product-grid" id="productGrid">
     <p class="empty-message">Loading products...</p>
 </div>
 
-</section><!-- FOOTER --><footer class="footer"><p>
-    <strong>GEOWi'S OUTLOOK</strong>
-</p>
+</section><!-- PRODUCT PHOTO VIEWER --><div class="photo-viewer" id="photoViewer" aria-hidden="true"><div class="photo-viewer-content">
+
+    <button
+        type="button"
+        class="photo-viewer-close"
+        id="photoViewerClose"
+        aria-label="Close">
+        ×
+    </button>
+
+    <img
+        src=""
+        alt=""
+        class="photo-viewer-image"
+        id="photoViewerImage">
+
+    <h2 class="photo-viewer-title" id="photoViewerTitle"></h2>
+
+    <p
+        class="photo-viewer-description"
+        id="photoViewerDescription"></p>
+
+</div>
+
+</div><!-- FOOTER --><footer class="footer"><p><strong>GEOWi'S OUTLOOK</strong></p>
 
 <p style="margin-top:10px">
     Style that speaks. Fragrance that stays.
