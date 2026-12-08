@@ -82,7 +82,6 @@ function showToast(message) {
 
     toast.classList.remove("show");
 
-    // Restart animation
     void toast.offsetWidth;
 
     toast.classList.add("show");
@@ -104,8 +103,6 @@ function getProductImage(product) {
         "https://placehold.co/500x500?text=GEOWi%27S+OUTLOOK";
 }
 
-// Read the actual quantity saved by the admin.
-
 function getProductStock(product) {
 
     if (
@@ -126,11 +123,11 @@ function getProductStock(product) {
 function getCategoryName(product) {
 
     if (product.category && typeof product.category === "string") {
-        return product.category;
+        return product.category.trim();
     }
 
     if (product.category && product.category.name) {
-        return product.category.name;
+        return product.category.name.trim();
     }
 
     const category = allCategories.find(
@@ -461,29 +458,22 @@ function selectCategory(category) {
 
 }
 
+// Use delegated clicks so clicking an image, title,
+// or any child inside a category tile activates it.
+
 function setupCategories() {
 
-    document.querySelectorAll(
-        ".category-card[data-category]"
-    ).forEach(card => {
+    document.addEventListener("click", event => {
 
-        card.addEventListener("click", () => {
+        const categoryElement = event.target.closest(
+            ".category-card[data-category], .filter-buttons button[data-category]"
+        );
 
-            selectCategory(card.dataset.category);
+        if (!categoryElement) return;
 
-        });
+        event.preventDefault();
 
-    });
-
-    document.querySelectorAll(
-        ".filter-buttons button[data-category]"
-    ).forEach(button => {
-
-        button.addEventListener("click", () => {
-
-            selectCategory(button.dataset.category);
-
-        });
+        selectCategory(categoryElement.dataset.category);
 
     });
 
@@ -542,8 +532,6 @@ function addToCart(product, price = product.price) {
     }
 
     saveCart(cart);
-
-    // Small notification instead of browser popup
 
     showToast(`${product.name} added to cart.`);
 
@@ -637,8 +625,6 @@ function setupSearchStyles() {
             color: red !important;
             font-weight: bold;
         }
-
-        /* ADDED TO CART TOAST */
 
         #geowisToast {
             position: fixed;
