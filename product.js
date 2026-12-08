@@ -4,8 +4,8 @@
 // ======================================
 
 const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
+SUPABASE_URL,
+SUPABASE_PUBLISHABLE_KEY
 );
 
 let currentProduct = null;
@@ -19,7 +19,7 @@ const currentProductId = productParams.get("id");
 // ======================================
 
 function productPrice(price) {
-    return "₦" + Number(price || 0).toLocaleString("en-NG");
+return "₦" + Number(price || 0).toLocaleString("en-NG");
 }
 
 // ======================================
@@ -27,27 +27,28 @@ function productPrice(price) {
 // ======================================
 
 function productImage(product) {
-    if (product.image_url) return product.image_url;
+if (product.image_url) return product.image_url;
 
-    if (Array.isArray(product.images) && product.images.length) {
-        return typeof product.images[0] === "string"
-            ? product.images[0]
-            : product.images[0].url;
-    }
+if (Array.isArray(product.images) && product.images.length) {
+    return typeof product.images[0] === "string"
+        ? product.images[0]
+        : product.images[0].url;
+}
 
-    if (typeof product.images === "string") {
-        try {
-            const images = JSON.parse(product.images);
+if (typeof product.images === "string") {
+    try {
+        const images = JSON.parse(product.images);
 
-            if (images.length) {
-                return typeof images[0] === "string"
-                    ? images[0]
-                    : images[0].url;
-            }
-        } catch (error) {}
-    }
+        if (images.length) {
+            return typeof images[0] === "string"
+                ? images[0]
+                : images[0].url;
+        }
+    } catch (error) {}
+}
 
-    return "https://placehold.co/600x600/f5f2ed/777?text=GEOWi%27S+OUTLOOK";
+return "https://placehold.co/600x600/f5f2ed/777?text=GEOWi%27S+OUTLOOK";
+
 }
 
 // ======================================
@@ -55,61 +56,63 @@ function productImage(product) {
 // ======================================
 
 async function fetchProduct() {
-    const name = document.getElementById("productName");
+const name = document.getElementById("productName");
 
-    if (!currentProductId) {
-        name.textContent = "Product not found";
-        return;
-    }
+if (!currentProductId) {
+    name.textContent = "Product not found";
+    return;
+}
 
-    const { data, error } = await supabaseClient
-        .from("products")
-        .select("*")
-        .eq("id", currentProductId)
-        .eq("is_active", true)
-        .single();
+const { data, error } = await supabaseClient
+    .from("products")
+    .select("*")
+    .eq("id", currentProductId)
+    .eq("is_active", true)
+    .single();
 
-    if (error || !data) {
-        name.textContent = "Product not found";
-        return;
-    }
+if (error || !data) {
+    name.textContent = "Product not found";
+    return;
+}
 
-    currentProduct = data;
+currentProduct = data;
 
-    document.title = data.name + " | GEOWi'S OUTLOOK";
+document.title = data.name + " | GEOWi'S OUTLOOK";
 
-    document.getElementById("productName").textContent = data.name;
+document.getElementById("productName").textContent = data.name;
 
-    document.getElementById("productPrice").textContent =
-        productPrice(data.price);
+document.getElementById("productPrice").textContent =
+    productPrice(data.price);
 
-    document.getElementById("productDescription").textContent =
-        data.description || "";
+document.getElementById("productDescription").textContent =
+    data.description || "";
 
-    document.getElementById("productCategory").textContent =
-        data.category || "";
+document.getElementById("productCategory").textContent =
+    data.category || "";
 
-    const image = document.getElementById("productImage");
+const image = document.getElementById("productImage");
 
-    image.src = productImage(data);
-    image.alt = data.name;
+image.src = productImage(data);
+image.alt = data.name;
 
-    image.onerror = () => {
-        image.onerror = null;
-        image.src =
-            "https://placehold.co/600x600/f5f2ed/777?text=GEOWi%27S+OUTLOOK";
-    };
+image.onerror = () => {
+    image.onerror = null;
+    image.src =
+        "https://placehold.co/600x600/f5f2ed/777?text=GEOWi%27S+OUTLOOK";
+};
 
-    const stock = Number(data.stock_quantity || 0);
+// Read stock from the correct database column
+const stock = Number(data.stock ?? 0);
 
-    document.getElementById("productStock").textContent =
-        stock > 0 ? "In Stock" : "Out of Stock";
+document.getElementById("productStock").textContent =
+    stock > 0 ? "In Stock" : "Out of Stock";
 
-    document.getElementById("addToCart").disabled = stock <= 0;
+document.getElementById("addToCart").disabled = stock <= 0;
 
-    if (stock <= 0) {
-        document.getElementById("addToCart").textContent = "OUT OF STOCK";
-    }
+if (stock <= 0) {
+    document.getElementById("addToCart").textContent = "OUT OF STOCK";
+}
+
 }
 
 // ======================================
@@ -121,63 +124,65 @@ const previewImage = document.getElementById("previewImage");
 const previewDescription = document.getElementById("previewDescription");
 
 const productImageContainer =
-    document.getElementById("productImageContainer");
+document.getElementById("productImageContainer");
 
 function openImagePreview() {
-    if (!currentProduct) return;
+if (!currentProduct) return;
 
-    previewImage.src = productImage(currentProduct);
-    previewImage.alt = currentProduct.name;
+previewImage.src = productImage(currentProduct);
+previewImage.alt = currentProduct.name;
 
-    previewDescription.textContent =
-        currentProduct.description || "No description available.";
+previewDescription.textContent =
+    currentProduct.description || "No description available.";
 
-    imagePreview.classList.add("active");
-    imagePreview.setAttribute("aria-hidden", "false");
+imagePreview.classList.add("active");
+imagePreview.setAttribute("aria-hidden", "false");
 
-    document.body.style.overflow = "hidden";
+document.body.style.overflow = "hidden";
+
 }
 
 function closeImagePreview() {
-    imagePreview.classList.remove("active");
-    imagePreview.setAttribute("aria-hidden", "true");
+imagePreview.classList.remove("active");
+imagePreview.setAttribute("aria-hidden", "true");
 
-    previewImage.src = "";
+previewImage.src = "";
 
-    document.body.style.overflow = "";
+document.body.style.overflow = "";
+
 }
 
 // Make the entire product image area clickable
 
 productImageContainer.addEventListener(
-    "click",
-    openImagePreview
+"click",
+openImagePreview
 );
 
 // Close button
 
 document.getElementById("closePreview").addEventListener(
-    "click",
-    closeImagePreview
+"click",
+closeImagePreview
 );
 
 // Close when customer taps outside the preview content
 
 imagePreview.addEventListener("click", (event) => {
-    if (event.target === imagePreview) {
-        closeImagePreview();
-    }
+if (event.target === imagePreview) {
+closeImagePreview();
+}
 });
 
 // Close using Escape key
 
 document.addEventListener("keydown", (event) => {
-    if (
-        event.key === "Escape" &&
-        imagePreview.classList.contains("active")
-    ) {
-        closeImagePreview();
-    }
+if (
+event.key === "Escape" &&
+imagePreview.classList.contains("active")
+) {
+closeImagePreview();
+}
 });
 
 // ======================================
@@ -185,23 +190,25 @@ document.addEventListener("keydown", (event) => {
 // ======================================
 
 document.getElementById("increase").addEventListener("click", () => {
-    if (!currentProduct) return;
+if (!currentProduct) return;
 
-    if (selectedQuantity < Number(currentProduct.stock_quantity)) {
-        selectedQuantity++;
+if (selectedQuantity < Number(currentProduct.stock ?? 0)) {
+    selectedQuantity++;
 
-        document.getElementById("quantity").textContent =
-            selectedQuantity;
-    }
+    document.getElementById("quantity").textContent =
+        selectedQuantity;
+}
+
 });
 
 document.getElementById("decrease").addEventListener("click", () => {
-    if (selectedQuantity > 1) {
-        selectedQuantity--;
+if (selectedQuantity > 1) {
+selectedQuantity--;
 
-        document.getElementById("quantity").textContent =
-            selectedQuantity;
-    }
+    document.getElementById("quantity").textContent =
+        selectedQuantity;
+}
+
 });
 
 // ======================================
@@ -209,43 +216,47 @@ document.getElementById("decrease").addEventListener("click", () => {
 // ======================================
 
 document.getElementById("addToCart").addEventListener("click", () => {
-    if (!currentProduct) return;
+if (!currentProduct) return;
 
-    let cart = JSON.parse(
-        localStorage.getItem("geowis_cart") || "[]"
-    );
+const stock = Number(currentProduct.stock ?? 0);
 
-    const existing = cart.find(
-        item => String(item.id) === String(currentProduct.id)
-    );
+if (stock <= 0) return;
 
-    if (existing) {
-        if (
-            existing.quantity + selectedQuantity >
-            Number(currentProduct.stock_quantity)
-        ) {
-            document.getElementById("message").textContent =
-                "Not enough stock available.";
+let cart = JSON.parse(
+    localStorage.getItem("geowis_cart") || "[]"
+);
 
-            return;
-        }
+const existing = cart.find(
+    item => String(item.id) === String(currentProduct.id)
+);
 
-        existing.quantity += selectedQuantity;
+if (existing) {
+    if (
+        existing.quantity + selectedQuantity > stock
+    ) {
+        document.getElementById("message").textContent =
+            "Not enough stock available.";
 
-    } else {
-        cart.push({
-            id: currentProduct.id,
-            name: currentProduct.name,
-            price: Number(currentProduct.price),
-            image: productImage(currentProduct),
-            quantity: selectedQuantity
-        });
+        return;
     }
 
-    localStorage.setItem("geowis_cart", JSON.stringify(cart));
+    existing.quantity += selectedQuantity;
 
-    document.getElementById("message").textContent =
-        "Product added to your cart.";
+} else {
+    cart.push({
+        id: currentProduct.id,
+        name: currentProduct.name,
+        price: Number(currentProduct.price),
+        image: productImage(currentProduct),
+        quantity: selectedQuantity
+    });
+}
+
+localStorage.setItem("geowis_cart", JSON.stringify(cart));
+
+document.getElementById("message").textContent =
+    "Product added to your cart.";
+
 });
 
 // ======================================
