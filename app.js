@@ -1,6 +1,7 @@
 // ======================================
 // GEOWi'S OUTLOOK
 // STOREFRONT JAVASCRIPT
+// ORIGINAL SPCK CODE + CATEGORY FILTERS + SEASONAL SALES
 // ======================================
 
 const db = window.supabase.createClient(
@@ -11,6 +12,7 @@ const db = window.supabase.createClient(
 let allProducts = [];
 let allCategories = [];
 let allFlashSales = [];
+let allSeasonalSales = [];
 let activeCategory = "all";
 
 let cart = JSON.parse(
@@ -29,7 +31,6 @@ function formatPrice(price) {
     return "₦" + Number(price || 0).toLocaleString("en-NG");
 }
 
-// CORRECTED HTML ESCAPING FUNCTION
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, c => ({
         "&": "&amp;",
@@ -161,6 +162,27 @@ productStyles.textContent = `
     font-size: 10px;
     font-weight: bold;
     margin-bottom: 8px;
+}
+
+/* Seasonal sales styling */
+
+.seasonal-sale-name {
+    font-size: 17px;
+    font-weight: 900;
+    color: #000;
+    margin-bottom: 10px;
+    line-height: 1.4;
+}
+
+.seasonal-sale-card {
+    border: 1px solid #eeeeee;
+    border-radius: 7px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.seasonal-sale-card .product-info {
+    padding: 15px;
 }
 `;
 
@@ -324,12 +346,13 @@ function displayProducts(products) {
 // ======================================
 
 function filterCategory(category) {
-    activeCategory = category.toLowerCase();
+    activeCategory = String(category || "all").trim().toLowerCase();
 
     document.querySelectorAll("[data-category]").forEach(button => {
         button.classList.toggle(
             "active",
-            button.dataset.category.toLowerCase() === activeCategory
+            String(button.dataset.category || "").trim().toLowerCase()
+                === activeCategory
         );
     });
 
@@ -339,11 +362,13 @@ function filterCategory(category) {
     }
 
     const filtered = allProducts.filter(product =>
-        getCategoryName(product).toLowerCase() === activeCategory
+        getCategoryName(product).trim().toLowerCase() === activeCategory
     );
 
     displayProducts(filtered);
 }
+
+// Existing category buttons
 
 const categoryList = $("categoryList");
 
@@ -361,7 +386,6 @@ if (categoryList) {
     });
 }
 
-// Also support category buttons outside categoryList
 document.querySelectorAll(
     '[data-category]:not(#categoryList)'
 ).forEach(button => {
@@ -373,6 +397,51 @@ document.querySelectorAll(
         $("products")?.scrollIntoView({
             behavior: "smooth"
         });
+    });
+});
+
+// ======================================
+// CATEGORY IMAGE CARD FILTERS
+// ======================================
+
+document.addEventListener("click", event => {
+    const card = event.target.closest(
+        ".category-card, .category-item, .category-box, .category-link"
+    );
+
+    if (!card) return;
+
+    let category =
+        card.dataset.category ||
+        card.getAttribute("aria-label") ||
+        card.getAttribute("title");
+
+    if (!category) {
+        const heading = card.querySelector("h2, h3, h4, p, span");
+
+        category = heading
+            ? heading.textContent
+            : card.textContent;
+    }
+
+    category = String(category || "")
+        .replace("→", "")
+        .trim();
+
+    if (!category) return;
+
+    const matchingCategory = allCategories.find(item =>
+        String(item.name).trim().toLowerCase() === category.toLowerCase()
+    );
+
+    if (!matchingCategory) return;
+
+    event.preventDefault();
+
+    filterCategory(matchingCategory.name);
+
+    $("products")?.scrollIntoView({
+        behavior: "smooth"
     });
 });
 
@@ -654,7 +723,7 @@ if ($("checkoutButton")) {
 
 // ======================================
 // FLASH SALES
-// USING YOUR ACTUAL DATABASE COLUMNS
+// ORIGINAL DATABASE LOGIC PRESERVED
 // ======================================
 
 async function loadFlashSales() {
@@ -720,6 +789,8 @@ async function loadFlashSales() {
     const flashProducts = allProducts.filter(product =>
         productIds.some(id => String(id) === String(product.id))
     );
+
+    container.innerHTML = "";
 
     flashProducts.forEach(product => {
         const sale = allFlashSales.find(
@@ -793,6 +864,159 @@ async function loadFlashSales() {
 }
 
 // ======================================
+// SEASONAL SALES
+// LOAD FROM EXISTING PRODUCTS TABLE
+// ======================================
+
+function getSeasonalContainer() {
+    return (
+        $("seasonalSalesProducts") ||
+        $("seasonalSaleProducts") ||
+        $("seasonalSalesGrid") ||
+        $("seasonalProducts") ||
+        $("seasonalSales")
+    );
+}
+
+async function loadSeasonalSales() {
+    const container = getSeasonalContainer();
+
+    if (!container) {
+        console.warn("Seasonal Sales container was not found in index.html.");
+        return;
+    }
+
+    container.innerHTML = `
+        <p class="loading-message">Loading seasonal sales...</p>
+    `;
+
+    const { data, error } = await db
+        .from("products")
+        .select("*")
+        .eq("is_active", true)
+        .eq("seasonal_is_active", true);
+
+    if (error) {
+        console.error("Seasonal sales loading error:", error.message);
+
+        container.innerHTML = `
+            <p class="loading-message">
+                Unable to load seasonal sales.
+            </p>
+        `;
+
+        return;
+    }
+
+    const now = new Date();
+
+    allSeasonalSales = (data || []).filter(product => {
+        const starts = product.seasonal_start_date
+            ? new Date(product.seasonal_start_date)
+            : null;
+
+        const ends = product.seasonal_end_date
+            ? new Date(product.seasonal_end_date)
+            : null;
+
+        const totalQuantity =
+            Number(product.seasonal_sale_quantity || 0);
+
+        const quantitySold =
+            Number(product.seasonal_quantity_sold || 0);
+
+        const remaining = totalQuantity - quantitySold;
+
+        return (
+            Number(product.seasonal_sale_price) > 0 &&
+            (!starts || starts <= now) &&
+            (!ends || ends > now) &&
+            remaining > 0
+        );
+    });
+
+    container.innerHTML = "";
+
+    if (!allSeasonalSales.length) {
+        container.innerHTML = `
+            <p class="loading-message">
+                No seasonal sales available right now.
+            </p>
+        `;
+
+        return;
+    }
+
+    allSeasonalSales.forEach(product => {
+        const card = document.createElement("div");
+
+        card.className = "product-card seasonal-sale-card";
+
+        const saleName =
+            product.seasonal_sale_name || "SEASONAL SALE";
+
+        const salePrice =
+            Number(product.seasonal_sale_price || 0);
+
+        card.innerHTML = `
+            <div class="product-image">
+                <img
+                    src="${escapeHTML(getProductImage(product))}"
+                    alt="${escapeHTML(product.name)}"
+                    loading="lazy"
+                >
+            </div>
+
+            <div class="product-info">
+
+                <span class="sale-label">SEASONAL SALE</span>
+
+                <h3 class="seasonal-sale-name">
+                    ${escapeHTML(saleName)}
+                </h3>
+
+                <h4>
+                    ${escapeHTML(product.name)}
+                </h4>
+
+                <div class="product-price">
+                    ${formatPrice(salePrice)}
+
+                    <span class="product-old-price">
+                        ${formatPrice(product.price)}
+                    </span>
+                </div>
+
+                <p class="product-stock">
+                    Limited quantity available
+                </p>
+
+                <button class="add-cart-btn">
+                    ADD TO CART
+                </button>
+
+            </div>
+        `;
+
+        card.querySelector("img").onerror = function() {
+            this.src =
+                "https://placehold.co/600x600/f5f2ed/777?text=GEOWi";
+        };
+
+        card.querySelector("button").onclick = () => {
+            const seasonalProduct = {
+                ...product,
+                price: salePrice
+            };
+
+            addToCart(seasonalProduct);
+        };
+
+        container.appendChild(card);
+    });
+}
+
+// ======================================
 // NAVIGATION
 // ======================================
 
@@ -834,6 +1058,8 @@ async function initializeStore() {
         await loadProducts();
 
         await loadFlashSales();
+
+        await loadSeasonalSales();
 
         updateCartDisplay();
 
